@@ -26,6 +26,7 @@
     "render:drei-konten-weich": "cd remotion && for i in 1 2 3 4 5 6; do npx remotion still DreiKontenWeich$i out/drei-konten-weich-$i.png || exit 1; done",
     "render:vorstellung-weich": "cd remotion && for i in 1 2 3 4; do npx remotion still VorstellungWeich$i out/vorstellung-weich-$i.png || exit 1; done",
     "render:reel-nichts-uebrig": "cd remotion && npx remotion render ReelNichtsUebrig out/reel-nichts-uebrig.mp4",
+    "render:sprueche": "cd remotion && for i in 1 2; do npx remotion render Spruch$i out/spruch-$i.mp4 || exit 1; done",
     "render:montag": "cd remotion && for i in 1 2 3 4 5; do npx remotion still Montag$i out/montag-$i.png || exit 1; done",
     "render:vorstellung": "cd remotion && for i in 1 2 3 4; do npx remotion still Vorstellung$i out/vorstellung-$i.png || exit 1; done",
     "render:pdf-stories": "cd remotion && for i in 1 2; do npx remotion still PdfStory$i out/pdf-story-$i.png || exit 1; done",

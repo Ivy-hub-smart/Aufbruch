@@ -176,6 +176,13 @@ runde grüne Tipp-Karten, Foto im Blazer frei vor weichem Kreis): `remotion/src/
 bis `-6.png` (`npm run render:drei-konten-weich`).
 Stil-Vorschläge zum Vergleich: `remotion/out/stil-hell.png`, `-dunkel.png`, `-notiz.png`.
 
+## Sprüche auf einer Seite (weicher Stil, 7 Sekunden)
+
+Ganzer Spruch auf einem Bild, 7 s mit ruhigem Klavier (am Ende ausgeblendet), leichter Zoom,
+kleine Signatur mit rundem Foto und @aufbruchsvision. Texte aus dem 30-Tage-Plan in
+`remotion/src/SpruchSeite.tsx` (`SPRUECHE`), Videos `remotion/out/spruch-1.mp4`, `-2.mp4` …
+(`npm run render:sprueche`).
+
 ## Reel «Ende Monat nichts übrig?» (weicher Stil)
 
 12 Sekunden (1080×1920) mit ruhigem Klavier, Foto im Blazer unten: Hook «Ende Monat nichts übrig?»,
