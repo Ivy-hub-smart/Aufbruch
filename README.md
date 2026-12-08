@@ -165,6 +165,51 @@ Videos `remotion/out/gedanke-1.mp4` bis `gedanke-3.mp4`.
 npm run render:wasser && npm run render:gedanken
 ```
 
+## Karussell «Am Ende vom Monat ist nichts übrig?» (Stil A, Finanzen)
+
+6 Folien (1080×1350) im neuen Stil «hell & klar»: Creme, Waldgrün, Goldstrich, Foto im Blazer
+auf Titel- und Schlussfolie. Thema: die 3-Konten-Methode. Vorlage für alle weiteren Finanz- und
+Immobilien-Karussells: `remotion/src/FinanzKarussell.tsx` (`DREI_KONTEN`),
+Bilder `remotion/out/drei-konten-1.png` bis `-6.png` (`npm run render:drei-konten`).
+Gleiche Texte im Stil «weich & natürlich» (warmer Sand, Salbei, Serifenschrift Cormorant Garamond,
+runde grüne Tipp-Karten, Foto im Blazer frei vor weichem Kreis): `remotion/src/WeichKarussell.tsx`, Bilder `remotion/out/drei-konten-weich-1.png`
+bis `-6.png` (`npm run render:drei-konten-weich`).
+Stil-Vorschläge zum Vergleich: `remotion/out/stil-hell.png`, `-dunkel.png`, `-notiz.png`.
+
+## Sprüche auf einer Seite (weicher Stil, 7 Sekunden)
+
+Ganzer Spruch auf einem Bild, 7 s mit ruhigem Klavier (am Ende ausgeblendet), leichter Zoom,
+kleine Signatur mit rundem Foto und @aufbruchsvision. Texte aus dem 30-Tage-Plan in
+`remotion/src/SpruchSeite.tsx` (`SPRUECHE`), Videos `remotion/out/spruch-1.mp4`, `-2.mp4` …
+(`npm run render:sprueche`).
+
+## Reel «Ende Monat nichts übrig?» (weicher Stil)
+
+12 Sekunden (1080×1920) mit ruhigem Klavier, Foto im Blazer unten: Hook «Ende Monat nichts übrig?»,
+«Das liegt nicht an dir.», die 3 Konten als grüne Pillen, «Alle Schritte findest du auf meinem Profil 📌».
+Lockt zum Karussell. Vorlage `remotion/src/ReelWeich.tsx`, Video `remotion/out/reel-nichts-uebrig.mp4`
+(`npm run render:reel-nichts-uebrig`).
+
+## Karussell «Finanz-Tipps fürs Eigenheim» (weicher Stil)
+
+8 Folien (1080×1350): «Traum vom Eigenheim?» mit Foto im Blazer, sechs Tipps mit grüner Karte
+(20 %-Regel, max. ein Drittel, Nebenkosten, Säule 3a, Offerten vergleichen, Hypothek aufteilen),
+Schluss «Welcher Tipp war neu für dich?». Texte in `remotion/src/WeichKarussell.tsx` (`EIGENHEIM_WEICH`),
+Bilder `remotion/out/eigenheim-weich-1.png` bis `-8.png` (`npm run render:eigenheim-weich`).
+
+## Neue Vorstellung zum Anpinnen (weicher Stil)
+
+4 Folien: «Hi, ich bin Yvonne. Ich zeige dir, wie du finanziell freier wirst.», Warum ich das mache,
+Das erwartet dich (Geld, Schulden, Eigenheim, 2. Einkommen), «Folge mir & sag Hallo!».
+Texte in `remotion/src/WeichKarussell.tsx` (`VORSTELLUNG_WEICH`), Bilder `remotion/out/vorstellung-weich-1.png`
+bis `-4.png` (`npm run render:vorstellung-weich`).
+
+## Karussell Montag: «Du musst nicht perfekt sein»
+
+5 Folien (1080×1350) mit meinem Foto am See: Folie 1 und 5 scharf mit Text im Himmel,
+Folien 2–4 dasselbe Foto unscharf. Texte in `remotion/src/Karussell.tsx` (`MONTAG`),
+Bilder `remotion/out/montag-1.png` bis `-5.png` (`npm run render:montag`).
+
 ## Vorstellung zum Anpinnen
 
 Karussell mit 4 Folien (1080×1350) im Gedanken-Look: „Hi, ich bin Yvonne. … Mein grosser
@@ -172,14 +217,6 @@ Traum: eine Weltreise.“ mit weissem Balken „Das hätte ich aber nicht erwart
 „… wie viel Freude mir das macht!“, „Das erwartet dich hier“ und „Lust, mitzukommen?“.
 Texte in `remotion/src/Vorstellung.tsx`, Bilder `remotion/out/vorstellung-1.png` bis `-4.png`
 (`npm run render:vorstellung`).
-
-## Karussell „Finanz-Tipps fürs Eigenheim“
-
-8 Folien (1080×1350) im gleichen Look wie die Vorstellung: Titel mit Foto „Traum vom Eigenheim?“,
-sechs Tipps (20 %-Regel, max. ein Drittel, Nebenkosten, Säule 3a, Offerten vergleichen,
-Hypothek aufteilen) und zum Schluss „Welcher Tipp war neu für dich?“ mit Hinweis „Keine Finanzberatung“.
-Texte in `remotion/src/Vorstellung.tsx` (`EIGENHEIM`), Bilder `remotion/out/eigenheim-1.png` bis `-8.png`
-(`npm run render:eigenheim`).
 
 ## Werbung für den Gratis-Guide (Sales Circle)
 

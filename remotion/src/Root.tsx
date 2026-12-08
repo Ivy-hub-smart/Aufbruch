@@ -8,7 +8,13 @@ import { KiTippVideo, kiTippSchema } from "./KiTippVideo";
 import { KI_TIPPS, SERIE } from "./kiTipps";
 import { AUTO_FAHRT, FERTIG_MACHEN, FERTIG_MACHEN_DU, AutoFahrt, autoFahrtDauer, autoFahrtSchema } from "./AutoFahrt";
 import { GEDANKEN, Gedanke, gedankeDauer, gedankeSchema } from "./Gedanke";
-import { EIGENHEIM, PDF_STORIES, VORSTELLUNG, Vorstellung, vorstellungSchema } from "./Vorstellung";
+import { DREI_KONTEN, FinanzKarussell, finanzSchema } from "./FinanzKarussell";
+import { SPRUCH_DAUER, SPRUECHE, SpruchSeite, spruchSchema } from "./SpruchSeite";
+import { REEL_DAUER, ReelWeich } from "./ReelWeich";
+import { EIGENHEIM_WEICH, VORSTELLUNG_WEICH, WeichKarussell } from "./WeichKarussell";
+import { StilProbe, stilProbeSchema } from "./StilProbe";
+import { MONTAG, Karussell, karussellSchema } from "./Karussell";
+import { PDF_STORIES, VORSTELLUNG, Vorstellung, vorstellungSchema } from "./Vorstellung";
 import { HOOK_PROMPT, Sprechvideo, sprechvideoSchema } from "./Sprechvideo";
 import { STORIES, Story, storySchema } from "./Story";
 import { Hoppelhase } from "./Hoppelhase";
@@ -129,8 +135,27 @@ export const RemotionRoot: React.FC = () => (
   {VORSTELLUNG.map((folie, i) => (
     <Still key={`v${i}`} id={`Vorstellung${i + 1}`} component={Vorstellung} schema={vorstellungSchema} width={1080} height={1350} defaultProps={folie} />
   ))}
-  {EIGENHEIM.map((folie, i) => (
-    <Still key={`e${i}`} id={`Eigenheim${i + 1}`} component={Vorstellung} schema={vorstellungSchema} width={1080} height={1350} defaultProps={folie} />
+  {(["hell", "dunkel", "notiz"] as const).map((stil) => (
+    <Still key={stil} id={`Stil-${stil}`} component={StilProbe} schema={stilProbeSchema} width={1080} height={1350} defaultProps={{ stil }} />
+  ))}
+  {DREI_KONTEN.map((folie, i) => (
+    <Still key={`k${i}`} id={`DreiKonten${i + 1}`} component={FinanzKarussell} schema={finanzSchema} width={1080} height={1350} defaultProps={folie} />
+  ))}
+  {DREI_KONTEN.map((folie, i) => (
+    <Still key={`w${i}`} id={`DreiKontenWeich${i + 1}`} component={WeichKarussell} schema={finanzSchema} width={1080} height={1350} defaultProps={folie} />
+  ))}
+  {SPRUECHE.map((sp, i) => (
+    <Composition key={`sp${i}`} id={`Spruch${i + 1}`} component={SpruchSeite} schema={spruchSchema} durationInFrames={SPRUCH_DAUER} fps={30} width={1080} height={1920} defaultProps={sp} />
+  ))}
+  <Composition id="ReelNichtsUebrig" component={ReelWeich} durationInFrames={REEL_DAUER} fps={30} width={1080} height={1920} />
+  {EIGENHEIM_WEICH.map((folie, i) => (
+    <Still key={`ew${i}`} id={`EigenheimWeich${i + 1}`} component={WeichKarussell} schema={finanzSchema} width={1080} height={1350} defaultProps={folie} />
+  ))}
+  {VORSTELLUNG_WEICH.map((folie, i) => (
+    <Still key={`vw${i}`} id={`VorstellungWeich${i + 1}`} component={WeichKarussell} schema={finanzSchema} width={1080} height={1350} defaultProps={folie} />
+  ))}
+  {MONTAG.map((folie, i) => (
+    <Still key={`m${i}`} id={`Montag${i + 1}`} component={Karussell} schema={karussellSchema} width={1080} height={1350} defaultProps={folie} />
   ))}
   {PDF_STORIES.map((folie, i) => (
     <Still key={`p${i}`} id={`PdfStory${i + 1}`} component={Vorstellung} schema={vorstellungSchema} width={1080} height={1920} defaultProps={folie} />
