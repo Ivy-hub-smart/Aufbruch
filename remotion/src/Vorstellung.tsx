@@ -61,6 +61,58 @@ export const PDF_STORIES: VorstellungProps[] = [
   },
 ];
 
+// Karussell (4:5) „Finanz-Tipps fürs Eigenheim“ (Schweiz), gleicher Look wie die Vorstellung
+export const EIGENHEIM: VorstellungProps[] = [
+  {
+    foto: true,
+    titel: "Traum vom Eigenheim?",
+    zeilen: ["🏡 6 Finanz-Tipps, die ich gerne früher gekannt hätte."],
+    balken: "Speichern & wischen 👉",
+  },
+  {
+    foto: false,
+    titel: "1. Die 20\u00a0%-Regel",
+    zeilen: ["Mindestens 20\u00a0% Eigenkapital brauchst du.", "Davon mind. die Hälfte nicht aus der Pensionskasse."],
+    balken: "Weiter 👉",
+  },
+  {
+    foto: false,
+    titel: "2. Max. ein Drittel",
+    zeilen: ["Wohnkosten max. ⅓ deines Bruttoeinkommens.", "Die Bank rechnet mit ca. 5\u00a0% Zins – nicht mit dem heutigen."],
+    balken: "Weiter 👉",
+  },
+  {
+    foto: false,
+    titel: "3. Nebenkosten einplanen",
+    zeilen: ["Notar, Grundbuch, Steuern: rund 2\u00a0bis\u00a05\u00a0% vom Kaufpreis.", "Dazu jedes Jahr ca. 1\u00a0% für den Unterhalt."],
+    balken: "Weiter 👉",
+  },
+  {
+    foto: false,
+    titel: "4. Säule 3a clever nutzen",
+    zeilen: ["Indirekt amortisieren:", "Du sparst Steuern und baust gleichzeitig Vermögen auf."],
+    balken: "Weiter 👉",
+  },
+  {
+    foto: false,
+    titel: "5. Offerten vergleichen",
+    zeilen: ["Bank, Versicherung, Pensionskasse.", "Schon 0,2\u00a0% weniger Zins sparen dir Tausende Franken."],
+    balken: "Weiter 👉",
+  },
+  {
+    foto: false,
+    titel: "6. Hypothek aufteilen",
+    zeilen: ["Ein Mix aus Festhypothek und SARON verteilt dein Zinsrisiko."],
+    balken: "Weiter 👉",
+  },
+  {
+    foto: false,
+    titel: "Welcher Tipp war neu für dich?",
+    zeilen: ["Schreib mir die Nummer in die Kommentare 🤍", "Keine Finanzberatung – lass dich vor dem Kauf persönlich beraten."],
+    balken: "Folgen ➕ @aufbruchsvision",
+  },
+];
+
 export const Vorstellung: React.FC<VorstellungProps> = ({ foto, titel, zeilen, balken }) => (
   <AbsoluteFill>
     <Img src={staticFile("wasser-hintergrund.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />

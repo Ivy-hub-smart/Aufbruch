@@ -173,6 +173,14 @@ Traum: eine Weltreise.“ mit weissem Balken „Das hätte ich aber nicht erwart
 Texte in `remotion/src/Vorstellung.tsx`, Bilder `remotion/out/vorstellung-1.png` bis `-4.png`
 (`npm run render:vorstellung`).
 
+## Karussell „Finanz-Tipps fürs Eigenheim“
+
+8 Folien (1080×1350) im gleichen Look wie die Vorstellung: Titel mit Foto „Traum vom Eigenheim?“,
+sechs Tipps (20 %-Regel, max. ein Drittel, Nebenkosten, Säule 3a, Offerten vergleichen,
+Hypothek aufteilen) und zum Schluss „Welcher Tipp war neu für dich?“ mit Hinweis „Keine Finanzberatung“.
+Texte in `remotion/src/Vorstellung.tsx` (`EIGENHEIM`), Bilder `remotion/out/eigenheim-1.png` bis `-8.png`
+(`npm run render:eigenheim`).
+
 ## Werbung für den Gratis-Guide (Sales Circle)
 
 „Strategischer Einstieg ins digitale Einkommen“: Gedanken-Reels 4–6 mit „Kommentiere START“
