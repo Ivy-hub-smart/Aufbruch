@@ -190,6 +190,13 @@ kleine Signatur mit rundem Foto und @aufbruchsvision. Texte aus dem 30-Tage-Plan
 Lockt zum Karussell. Vorlage `remotion/src/ReelWeich.tsx`, Video `remotion/out/reel-nichts-uebrig.mp4`
 (`npm run render:reel-nichts-uebrig`).
 
+## Karussell «Finanz-Tipps fürs Eigenheim» (dunkelgrün & Gold)
+
+Gleiche Tipps im Stil des Beitrags «Sparen bringt nichts …»: Tannengrün, Gold-Ecke, weisse fette Schrift,
+goldene Unterzeile, Linien-Icons in Gold, unten @aufbruchsvision mit Goldlinie. Hook: «Ein Eigenheim kann ich
+mir nie leisten! – Stimmt das wirklich?». Vorlage `remotion/src/DunkelKarussell.tsx` (`EIGENHEIM_DUNKEL`),
+Bilder `remotion/out/eigenheim-dunkel-1.png` bis `-8.png` (`npm run render:eigenheim-dunkel`).
+
 ## Karussell «Finanz-Tipps fürs Eigenheim» (weicher Stil)
 
 8 Folien (1080×1350): «Traum vom Eigenheim?» mit Foto im Blazer, sechs Tipps mit grüner Karte

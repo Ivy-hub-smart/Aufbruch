@@ -11,6 +11,7 @@ import { GEDANKEN, Gedanke, gedankeDauer, gedankeSchema } from "./Gedanke";
 import { DREI_KONTEN, FinanzKarussell, finanzSchema } from "./FinanzKarussell";
 import { SPRUCH_DAUER, SPRUECHE, SpruchSeite, spruchSchema } from "./SpruchSeite";
 import { REEL_DAUER, ReelWeich } from "./ReelWeich";
+import { DunkelKarussell, EIGENHEIM_DUNKEL, dunkelSchema } from "./DunkelKarussell";
 import { EIGENHEIM_WEICH, VORSTELLUNG_WEICH, WeichKarussell } from "./WeichKarussell";
 import { StilProbe, stilProbeSchema } from "./StilProbe";
 import { MONTAG, Karussell, karussellSchema } from "./Karussell";
@@ -148,6 +149,9 @@ export const RemotionRoot: React.FC = () => (
     <Composition key={`sp${i}`} id={`Spruch${i + 1}`} component={SpruchSeite} schema={spruchSchema} durationInFrames={SPRUCH_DAUER} fps={30} width={1080} height={1920} defaultProps={sp} />
   ))}
   <Composition id="ReelNichtsUebrig" component={ReelWeich} durationInFrames={REEL_DAUER} fps={30} width={1080} height={1920} />
+  {EIGENHEIM_DUNKEL.map((folie, i) => (
+    <Still key={`ed${i}`} id={`EigenheimDunkel${i + 1}`} component={DunkelKarussell} schema={dunkelSchema} width={1080} height={1350} defaultProps={folie} />
+  ))}
   {EIGENHEIM_WEICH.map((folie, i) => (
     <Still key={`ew${i}`} id={`EigenheimWeich${i + 1}`} component={WeichKarussell} schema={finanzSchema} width={1080} height={1350} defaultProps={folie} />
   ))}
