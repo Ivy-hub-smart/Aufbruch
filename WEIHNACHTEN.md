@@ -90,7 +90,7 @@ also sind sie interessiert. Das sind deine wärmsten Leads.
 
 ## 5. Tipps, damit der Post Leads bringt
 
-1. **Posten zwischen 18 und 20 Uhr**, ideal **Do 18.12.** oder **So 21.12.** Kurz vor Weihnachten
+1. **Posten zwischen 18 und 20 Uhr**, ideal **Fr 18.12.** oder **So 20.12.** Kurz vor Weihnachten
    denken viele über das nächste Jahr nach, und genau da setzt der Post an. Nach dem 24.12. wird
    es ruhig, dann weiter mit „Neujahr“.
 2. **In der ersten Stunde bleibst du online** und beantwortest jeden Kommentar mit einer Frage
