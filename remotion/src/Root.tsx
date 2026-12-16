@@ -11,6 +11,7 @@ import { GEDANKEN, Gedanke, gedankeDauer, gedankeSchema } from "./Gedanke";
 import { PDF_STORIES, VORSTELLUNG, Vorstellung, vorstellungSchema } from "./Vorstellung";
 import { HOOK_PROMPT, Sprechvideo, sprechvideoSchema } from "./Sprechvideo";
 import { STORIES, Story, storySchema } from "./Story";
+import { WEIHNACHT, WEIHNACHT_STORIES, Weihnacht, weihnachtSchema } from "./Weihnacht";
 import { Hoppelhase } from "./Hoppelhase";
 import { Hoppelhase3D } from "./Hoppelhase3D";
 import { FOLGE_MIR, FolgeMir, folgeMirDauer, folgeMirSchema } from "./FolgeMir";
@@ -131,6 +132,12 @@ export const RemotionRoot: React.FC = () => (
   ))}
   {PDF_STORIES.map((folie, i) => (
     <Still key={`p${i}`} id={`PdfStory${i + 1}`} component={Vorstellung} schema={vorstellungSchema} width={1080} height={1920} defaultProps={folie} />
+  ))}
+  {WEIHNACHT.map((folie, i) => (
+    <Still key={`w${i}`} id={`Weihnacht${i + 1}`} component={Weihnacht} schema={weihnachtSchema} width={1080} height={1350} defaultProps={folie} />
+  ))}
+  {WEIHNACHT_STORIES.map((folie, i) => (
+    <Still key={`ws${i}`} id={`WeihnachtStory${i + 1}`} component={Weihnacht} schema={weihnachtSchema} width={1080} height={1920} defaultProps={folie} />
   ))}
   <Composition
     id="HookPrompt"

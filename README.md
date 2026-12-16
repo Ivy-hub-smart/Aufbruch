@@ -332,3 +332,11 @@ npm run render:bern-bg && npm run render:bern
 Den Namen und die Zeilen der Einblendung änderst du oben in `index.html` (`<div id="name">`),
 das Ziel auf der Erde über `ZIEL` (Breiten-/Längengrad), Zeitpunkt des Hutziehens über `heb`
 und `lift` unten in der Zeitachse.
+
+## Weihnachtspost: Sales Circle (Leads sammeln)
+
+Karussell mit 6 Folien (1080×1350) und 3 Stories (1080×1920) vor dem Standbild aus dem
+Weihnachtsmann-Video: „Dieses Jahr habe ich mir selbst ein Geschenk gemacht. 🎁“ → 3 Tipps →
+Sales Circle → „Kommentiere GESCHENK 👇“. Caption, DM-Texte, Story-Ablauf und Tipps in
+`WEIHNACHTEN.md`. Texte in `remotion/src/Weihnacht.tsx`, Bilder `remotion/out/weihnacht-1.png`
+bis `-6.png` und `weihnacht-story-1.png` bis `-3.png` (`npm run render:weihnacht`).
