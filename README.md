@@ -360,3 +360,23 @@ Die Texte stehen oben in `index.html` (`<div id="texte">`), die Zeitpunkte in `T
 `rein(…)`, die Raketen in `RAKETEN` (gleiche Zeiten auch in `neujahr-sound.py`).
 Schriften: Jost und Caveat (SIL Open Font License). Die Berge nur bei Änderungen neu rechnen:
 `cd hyperframes/neujahr && python3 berge.py` (braucht `numpy` und `pillow`).
+
+## Video: Walzer 2027 (Orange)
+
+22 Sekunden, ein Ballsaal in Orange, von oben gesehen. Ein Paar dreht sich allein („Darf ich
+bitten?“), die Kamera steigt, 64 Paare strömen aufs Parkett, tanzen Rosette und Herz und stellen
+sich zur Zahl 2027 auf: „Ein gesundes und glückliches 2027“. Alle Wechsel liegen auf dem Takt.
+
+| Teil | Tool | Datei |
+|---|---|---|
+| Parkett, Tanzpaare, Aufstellungen, Kamera, Texte | HyperFrames | `hyperframes/walzer/index.html` |
+| Walzer: Donauwalzer von Johann Strauss (1867, gemeinfrei), gekürzt, eigene Synthese | Python | `remotion/scripts/walzer-musik.py` |
+
+Fertiges Video: `remotion/out/walzer-2027.mp4`
+
+```bash
+npm run render:walzer-bg && npm run render:walzer
+```
+
+Texte oben in `index.html` (`<div id="texte">`), Kleiderfarben in `TOENE`, Aufstellungen in
+`HERZ` und `zahl`, Tempo in `TAKT`/`T1` (gleich in `walzer-musik.py`). Schrift: Federo (SIL OFL).
