@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="de" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Titan One"; src: url("assets/titan-one.woff2") format("woff2"); font-display: block; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #3a0a4a; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Titan One", sans-serif; }
+      .layer { position: absolute; inset: 0; }
+      #bild { display: block; width: 1080px; height: 1920px; }
+      #gruss { position: absolute; left: 0; top: 236px; width: 1080px; text-align: center; opacity: 0; font-size: 116px; line-height: 1.08; color: #fff; text-shadow: 0 6px 0 #a30f63, 0 10px 34px rgba(50, 0, 50, 0.55); }
+    </style>
+    <script>
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["familie"] = new Promise((fertig) => { window.__familieFertig = fertig; });
+    </script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1080" data-height="1920">
+      <canvas id="bild" class="clip layer" data-start="0" data-duration="10" data-track-index="0" width="1080" height="1920"></canvas>
+      <div id="texte" class="clip layer" data-start="0" data-duration="10" data-track-index="1">
+        <!-- ↓ Text hier ändern (die Zahl 2027 steht unten in ZAHL) -->
+        <div id="gruss">Ein gesundes<br />neues Jahr</div>
+      </div>
+    </div>
+    <script type="module">
+      // =====================================================================
+      // Familienparty 2027 in Pink. 144 BPM, 6 Takte = 10 s (wie familie-party.py).
+      //   Schlag 0      Herzfeuerwerk über den Bergen
+      //   Schlag 1–4    Bub, Papa, Mama, Mädchen hüpfen herein, ab 4 tanzen alle
+      //   Schlag 6      «Ein gesundes neues Jahr»
+      //   Schlag 8–11   2 – 0 – 2 – 7, bei jeder Ziffer springt eines der Strichmännchen mit
+      //   Schlag 12–22  Tanz mit Konfetti: Kicks, Winken, Schlusssprung auf 22
+      // Alles ist eine reine Funktion der Zeit (zeichne(t)).
+      // =====================================================================
+      const D = 10, W = 1080, H = 1920, TAU = Math.PI * 2, S = 60 / 144; // S = ein Schlag
+      const ZAHL = "2027";
+      let seed = 2027;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+      const smooth = (a, b, t) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+      const lerp = (a, b, x) => a + (b - a) * x;
+      const misch = (a, b, x) => a.map((v, i) => lerp(v, b[i], x));
+      const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+      const feder = (x) => (x <= 0 ? 0 : 1 - Math.exp(-7 * x) * Math.cos(11 * x)); // schnappt mit Nachfedern ein
+      const ebene = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c.getContext("2d", { willReadFrequently: true }); };
+      const aus = document.getElementById("bild").getContext("2d", { willReadFrequently: true });
+      const welt = ebene(W, H), licht = ebene(W, H), klein = ebene(W / 4, H / 4);
+      await document.fonts.load('400px "Titan One"');
+
+      // ---------- Landschaft (einmal gemalt): pinke Dämmerung, Berge, Tannen, Hütte ----------
+      const HORIZONT = 1430;
+      const land = (() => {
+        const c = ebene(W, H), g = c.createLinearGradient(0, 0, 0, HORIZONT);
+        g.addColorStop(0, "#22062f"); g.addColorStop(0.45, "#5c0d58"); g.addColorStop(0.78, "#b8246f"); g.addColorStop(1, "#ff7fb0");
+        c.fillStyle = g; c.fillRect(0, 0, W, H);
+        for (let i = 0; i < 170; i++) { c.fillStyle = `rgba(255,226,244,${0.2 + rnd() * 0.6})`; c.beginPath(); c.arc(rnd() * W, Math.pow(rnd(), 1.4) * 1000, 0.8 + rnd() * 1.6, 0, TAU); c.fill(); }
+        const berg = (x, y, b, hell, dunkel) => { // Gipfel mit Licht- und Schattenseite, gezackte Kante
+          const f = H, grat = [[x, y]]; let py = y, px = x;
+          for (let i = 0; i < 9; i++) { py += (HORIZONT + 60 - y) / 9; px = x + (i % 2 ? -1 : 1) * b * (0.05 + 0.02 * i) + b * 0.03 * i; grat.push([px, py]); }
+          c.fillStyle = dunkel; c.beginPath(); c.moveTo(x, y); c.lineTo(x + b * 0.32, y + (HORIZONT - y) * 0.36); c.lineTo(x + b * 0.42, y + (HORIZONT - y) * 0.40); c.lineTo(x + b, HORIZONT + 60); c.lineTo(x - b, HORIZONT + 60); c.closePath(); c.fill();
+          c.fillStyle = hell; c.beginPath(); c.moveTo(x, y); c.lineTo(x - b * 0.28, y + (HORIZONT - y) * 0.30); c.lineTo(x - b * 0.40, y + (HORIZONT - y) * 0.36); c.lineTo(x - b, HORIZONT + 60);
+          for (const p of grat.reverse()) c.lineTo(...p); c.closePath(); c.fill();
+        };
+        berg(150, 1090, 420, "#d968a4", "#8a2a78"); berg(930, 1050, 470, "#d968a4", "#8a2a78"); berg(560, 1130, 380, "#cf5c9c", "#85286f");
+        berg(330, 1190, 380, "#ffc4dd", "#b5478f"); berg(800, 1170, 420, "#ffc4dd", "#b5478f");
+        const dunst = c.createLinearGradient(0, 1250, 0, HORIZONT + 40); dunst.addColorStop(0, "rgba(255,160,200,0)"); dunst.addColorStop(1, "rgba(255,176,210,0.75)"); c.fillStyle = dunst; c.fillRect(0, 1250, W, 220);
+        const hang = (y0, y1, bauch, f1, f2) => { const s = c.createLinearGradient(0, Math.min(y0, y1) - bauch, 0, H); s.addColorStop(0, f1); s.addColorStop(1, f2); c.fillStyle = s; c.beginPath(); c.moveTo(0, y0); c.bezierCurveTo(W * 0.3, y0 - bauch, W * 0.65, y1 + bauch * 0.6, W, y1); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fill(); };
+        const tanne = (x, y, h) => { for (let k = 0; k < 4; k++) { const w = h * (0.13 + 0.075 * k), yy = y - h + h * 0.21 * k; c.fillStyle = "#4d1350"; c.beginPath(); c.moveTo(x, yy); c.lineTo(x + w, yy + h * 0.32); c.lineTo(x - w, yy + h * 0.32); c.closePath(); c.fill(); c.fillStyle = "#ffd9ea"; c.beginPath(); c.moveTo(x, yy); c.lineTo(x - w * 0.62, yy + h * 0.2); c.lineTo(x - w * 0.2, yy + h * 0.15); c.lineTo(x + w * 0.1, yy + h * 0.21); c.lineTo(x + w * 0.42, yy + h * 0.13); c.closePath(); c.fill(); } };
+        hang(1400, 1440, 60, "#ffd0e4", "#e987bb");
+        for (const [x, y, h] of [[60, 1430, 120], [130, 1420, 160], [205, 1425, 110], [1010, 1470, 170], [940, 1462, 120], [700, 1456, 90]]) tanne(x, y, h);
+        // Skihütte mit Lichterkette
+        c.fillStyle = "#6d1f45"; c.fillRect(770, 1388, 134, 84); c.fillStyle = "#4d1233"; for (let i = 0; i < 5; i++) c.fillRect(770, 1402 + i * 15, 134, 2.5);
+        c.fillStyle = "#fff0f7"; c.beginPath(); c.moveTo(748, 1396); c.lineTo(837, 1330); c.lineTo(926, 1396); c.lineTo(914, 1406); c.lineTo(837, 1350); c.lineTo(760, 1406); c.closePath(); c.fill();
+        c.shadowColor = "#ffcf6b"; c.shadowBlur = 26; c.fillStyle = "#ffd977"; c.fillRect(788, 1416, 28, 28); c.fillRect(858, 1416, 28, 28); c.fillRect(826, 1424, 22, 48); c.shadowBlur = 0;
+        hang(1500, 1470, 40, "#fff0f7", "#f5a3cb");
+        return c.canvas;
+      })();
+
+      // ---------- Feuerwerk ----------
+      const F = { pink: [255, 79, 160], rosa: [255, 170, 212], weiss: [255, 244, 250], gold: [255, 208, 110], lila: [196, 132, 255], rot: [255, 92, 110] };
+      const HERZ = (a) => [Math.pow(Math.sin(a), 3), -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16];
+      const rakete = (schlag, x, y, k, f1, f2, herz) => { const n = 200;
+        return { t0: schlag * S, x, y, k, f1, f2, funken: Array.from({ length: n }, (_, i) => {
+          let vx, vy, v = 800 * k * (0.93 + rnd() * 0.14);
+          if (herz) { [vx, vy] = HERZ((i / n) * TAU * 2); if (i >= n / 2) v *= 0.55; } else { const u = 1 - (2 * (i + 0.5)) / n, ph = i * 2.39996, s = Math.sqrt(1 - u * u); vx = s * Math.cos(ph); vy = s * Math.sin(ph); if (i % 3 === 0) v *= 0.55; }
+          return { vx, vy, v, ende: 1.25 + rnd() * 0.7, p: rnd() * TAU, innen: herz ? i >= n / 2 : i % 3 === 0 }; }) }; };
+      const RAKETEN = [
+        rakete(0, 540, 560, 1.5, F.pink, F.weiss, true), rakete(1.5, 200, 420, 0.95, F.gold, F.rosa), rakete(2.5, 880, 460, 0.95, F.lila, F.weiss), rakete(4, 540, 640, 1.65, F.rosa, F.pink, true),
+        rakete(5, 170, 900, 0.9, F.pink, F.weiss, true), rakete(6, 920, 900, 0.9, F.gold, F.pink), rakete(7, 540, 1060, 0.9, F.lila, F.rosa),
+        rakete(8, 190, 1060, 0.75, F.pink, F.weiss, true), rakete(9, 410, 1090, 0.7, F.gold, F.weiss), rakete(10, 670, 1090, 0.7, F.lila, F.weiss), rakete(11, 890, 1060, 0.75, F.pink, F.weiss, true),
+        rakete(12, 540, 110, 0.75, F.pink, F.weiss, true), rakete(13, 140, 1040, 0.95, F.rosa, F.gold), rakete(14, 940, 1040, 0.95, F.gold, F.pink), rakete(15, 180, 160, 0.9, F.lila, F.weiss), rakete(15.5, 900, 170, 0.9, F.rosa, F.weiss),
+        rakete(16, 540, 1060, 1.0, F.pink, F.weiss, true), rakete(17, 120, 1060, 0.95, F.gold, F.rosa), rakete(18, 960, 1060, 0.95, F.lila, F.pink), rakete(19, 330, 130, 0.9, F.pink, F.weiss, true), rakete(19.5, 790, 140, 0.9, F.gold, F.pink),
+        rakete(20, 160, 1060, 0.95, F.weiss, F.pink, true), rakete(21, 920, 1060, 0.95, F.pink, F.gold, true), rakete(22, 540, 1040, 1.6, F.pink, F.weiss, true), rakete(22, 130, 200, 0.9, F.gold, F.rosa), rakete(22, 950, 200, 0.9, F.lila, F.weiss)];
+      const punktBild = (f) => { const c = ebene(64, 64), g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, rgb(f, 1)); g.addColorStop(0.3, rgb(f, 0.4)); g.addColorStop(1, rgb(f, 0)); c.fillStyle = g; c.fillRect(0, 0, 64, 64); return c.canvas; };
+      const PUNKT = punktBild([255, 225, 242]);
+      const feuerwerk = (c, t) => {
+        c.save(); c.globalCompositeOperation = "lighter"; c.lineCap = "round";
+        for (const r of RAKETEN) {
+          const q = t - r.t0, auf = 0.7;
+          if (q < -auf || q > 2.1) continue;
+          if (q < 0) {
+            const s = clamp(1 + q / auf), y = (u) => lerp(HORIZONT, r.y, 1 - (1 - u) * (1 - u)), y1 = y(s), y2 = y(Math.max(0, s - 0.14)), g = c.createLinearGradient(0, y1, 0, y2 + 1);
+            g.addColorStop(0, "rgba(255,240,248,0.95)"); g.addColorStop(1, "rgba(255,120,180,0)"); c.strokeStyle = g; c.lineWidth = 6; c.beginPath(); c.moveTo(r.x, y1); c.lineTo(r.x, y2); c.stroke(); continue;
+          }
+          const ort = (f, s) => { const w = (1 - Math.exp(-2.9 * s)) / 2.9; return [r.x + f.vx * f.v * w, r.y + f.vy * f.v * w + 62 * s * s]; };
+          for (const f of r.funken) {
+            const x = q / f.ende; if (x >= 1) continue;
+            const a = Math.pow(1 - x, 1.15) * (x > 0.55 ? 0.6 + 0.4 * Math.sin(t * 38 + f.p) : 1), [x1, y1] = ort(f, q), [x2, y2] = ort(f, Math.max(0, q - 0.06 - 0.3 * x));
+            c.strokeStyle = rgb(misch([255, 252, 254], f.innen ? r.f2 : r.f1, smooth(0, 0.12, x)), a); c.lineWidth = lerp(8, 3.6, x); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+          }
+          c.globalAlpha = 0.8 * Math.exp(-q * 9); const R = 280 * r.k; c.drawImage(PUNKT, r.x - R, r.y - R, R * 2, R * 2); c.globalAlpha = 1;
+        }
+        c.restore();
+      };
+      const blitz = (t) => { let s = 0; for (const r of RAKETEN) { const q = t - r.t0; if (q >= 0) s += 0.5 * r.k * Math.exp(-q * 4); } return clamp(s); };
+
+      // ---------- 2027: jede Ziffer platzt auf ihren Schlag herein ----------
+      const ZIFFERN = (() => {
+        const c = ebene(10, 10); c.font = '400px "Titan One"';
+        const b = [...ZAHL].map((z) => c.measureText(z).width), k = 920 / b.reduce((a, v) => a + v, 0); let x = 80;
+        return [...ZAHL].map((z, i) => { const o = { z, x: x + (b[i] * k) / 2, t0: (8 + i) * S, g: 400 * k }; x += b[i] * k; return o; });
+      })();
+      const ZY = 880; // Grundlinie der Zahl
+      const schlagPuls = (t) => { const f = t / S - Math.floor(t / S); return Math.exp(-f * 4); };
+      const zahl = (c, t, nurSchein) => {
+        c.textAlign = "center"; c.textBaseline = "alphabetic"; c.lineJoin = "round";
+        for (const [i, z] of ZIFFERN.entries()) {
+          const q = t - z.t0; if (q < 0) continue;
+          const s = 0.25 + 0.75 * feder(q * 1.25) + (q > 0.8 ? 0.035 * schlagPuls(t) : 0), hoch = q > 0.8 ? -14 * Math.abs(Math.sin((t / S) * Math.PI + i * 0.8)) : 0;
+          c.save(); c.translate(z.x, ZY - z.g * 0.36 + hoch); c.scale(s, s); c.rotate(0.03 * Math.sin((t / S) * Math.PI + i)); c.translate(0, z.g * 0.36);
+          c.font = `${z.g}px "Titan One"`;
+          if (nurSchein) { c.fillStyle = "rgba(255,90,170,0.9)"; c.fillText(z.z, 0, 0); c.restore(); continue; }
+          c.strokeStyle = c.fillStyle = "#8f0b58"; c.lineWidth = 22; for (let k = 18; k >= 0; k -= 6) { c.strokeText(z.z, 0, k); }
+          c.strokeStyle = "#fff"; c.lineWidth = 13; c.strokeText(z.z, 0, 0);
+          const g = c.createLinearGradient(0, -z.g * 0.74, 0, 0); g.addColorStop(0, "#ffb3d6"); g.addColorStop(0.5, "#ff4fa0"); g.addColorStop(1, "#e01880"); c.fillStyle = g; c.fillText(z.z, 0, 0);
+          c.restore();
+        }
+      };
+
+      // ---------- Lichtstrahlen und Konfetti ----------
+      const strahlen = (c, t) => {
+        const b = t / S; if (b < 4) return; const puls = 0.35 + 0.65 * schlagPuls(t);
+        c.save(); c.globalCompositeOperation = "lighter";
+        for (let i = 0; i < 8; i++) { const li = i < 4, k = i % 4, w = (li ? 1 : -1) * (-0.2 + k * 0.26) + 0.16 * Math.sin(b * 0.5 + k * 0.7 + (li ? 0 : 2)), f = [F.pink, F.lila, F.gold, F.rosa][(k + Math.floor(b / 2)) % 4], g = c.createLinearGradient(0, 0, 0, -1500);
+          g.addColorStop(0, rgb(f, 0.34 * puls)); g.addColorStop(1, rgb(f, 0)); c.save(); c.translate(li ? 60 : 1020, 1440); c.rotate(w); c.fillStyle = g; c.beginPath(); c.moveTo(-6, 0); c.lineTo(6, 0); c.lineTo(70, -1500); c.lineTo(-70, -1500); c.closePath(); c.fill(); c.restore(); }
+        c.restore();
+      };
+      const KONFETTI = Array.from({ length: 170 }, (_, i) => ({ x: rnd() * W, t0: (i < 90 ? 8 + rnd() * 10 : 21.9) * S, w: rnd() * TAU, v: 330 + rnd() * 260, vx: (rnd() - 0.5) * 900, vy: -900 - rnd() * 900, g: 12 + rnd() * 14, d: 4 + rnd() * 8, f: ["#ff4fa0", "#ffd06e", "#c484ff", "#ffffff", "#ff9ccb"][(rnd() * 5) | 0], kanone: i >= 90, seite: rnd() < 0.5 ? -1 : 1 }));
+      const konfetti = (c, t) => { for (const k of KONFETTI) {
+        const q = t - k.t0; if (q < 0) continue; let x, y;
+        if (k.kanone) { x = (k.seite < 0 ? 0 : W) - k.seite * (260 + Math.abs(k.vx)) * (1 - Math.exp(-2.4 * q)) * 0.9; y = 1500 + k.vy * (1 - Math.exp(-2.2 * q)) * 0.75 + 260 * q * q; } else { x = k.x + 40 * Math.sin(q * 3 + k.w); y = -30 + k.v * q; }
+        if (y > H + 30) continue; c.save(); c.translate(x, y); c.rotate(k.w + q * k.d * 0.5); c.scale(1, Math.cos(q * k.d + k.w)); c.fillStyle = k.f; c.fillRect(-k.g / 2, -k.g / 3, k.g, k.g * 0.66); c.restore(); } };
+
+      // ---------- Familie aus Strichmännchen (Füsse = 0/0) ----------
+      const TINTE = "#4a0a45", BODEN = 1742;
+      const FAMILIE = [ // x, Grösse, wer, Ankunft (Schlag), Richtung
+        { x: 172, h: 330, wer: "bub", an: 1, von: -1 }, { x: 402, h: 520, wer: "papa", an: 2, von: -1 }, { x: 678, h: 490, wer: "mama", an: 3, von: 1 }, { x: 908, h: 310, wer: "maedchen", an: 4, von: 1 }];
+      const glied = (c, x0, y0, x1, y1, bieg) => { const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, dx = x1 - x0, dy = y1 - y0; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx - dy * bieg, my + dx * bieg, x1, y1); c.stroke(); };
+      // p: { beinL, beinR (Winkel nach aussen), armL, armR (0 = unten, π = oben), neig, freude, handL/handR feste Punkte }
+      const figur = (c, f, p, t) => {
+        const h = f.h, kind = h < 400, r = h * (kind ? 0.165 : 0.125), hu = -h * 0.36, sch = -h * (kind ? 0.60 : 0.66), kopf = sch - h * 0.055 - r, d = kind ? 15 : 19;
+        const male = (farbe, extra) => { c.strokeStyle = c.fillStyle = farbe; c.lineCap = c.lineJoin = "round";
+          c.lineWidth = d + extra; const bl = h * 0.37, al = h * 0.33;
+          glied(c, 0, hu, -Math.sin(p.beinL) * bl, hu + Math.cos(p.beinL) * bl, 0.10); glied(c, 0, hu, Math.sin(p.beinR) * bl, hu + Math.cos(p.beinR) * bl, -0.10);
+          c.beginPath(); c.moveTo(0, hu); c.lineTo(0, sch - h * 0.05); c.stroke();
+          const hl = p.handL || [-Math.sin(p.armL) * al, sch + Math.cos(p.armL) * al], hr = p.handR || [Math.sin(p.armR) * al, sch + Math.cos(p.armR) * al];
+          glied(c, 0, sch, hl[0], hl[1], p.handL ? -0.1 : 0.16); glied(c, 0, sch, hr[0], hr[1], p.handR ? 0.1 : -0.16);
+          return [hl, hr]; };
+        c.save(); c.rotate(p.neig);
+        male("rgba(255,245,251,0.95)", 13); c.beginPath(); c.arc(0, kopf, r + d * 0.5 + 6, 0, TAU); c.fill();
+        const [hl, hr] = male(TINTE, 0);
+        // Kleidung
+        const rock = (farbe, w, y0, y1) => { c.fillStyle = farbe; c.strokeStyle = TINTE; c.lineWidth = d * 0.55; c.beginPath(); c.moveTo(-h * 0.045, y0); c.lineTo(h * 0.045, y0); c.quadraticCurveTo(w * 0.6, (y0 + y1) / 2, w, y1); c.quadraticCurveTo(0, y1 + h * 0.05, -w, y1); c.quadraticCurveTo(-w * 0.6, (y0 + y1) / 2, -h * 0.045, y0); c.closePath(); c.fill(); c.stroke(); };
+        if (f.wer === "mama") rock("#ff4fa0", h * 0.17, sch + h * 0.02, hu + h * 0.13); if (f.wer === "maedchen") rock("#c484ff", h * 0.20, sch + h * 0.03, hu + h * 0.12);
+        // Haare hinter dem Kopf
+        c.strokeStyle = c.fillStyle = TINTE; const wipp = 0.25 * Math.sin((t / S) * Math.PI * 2);
+        if (f.wer === "maedchen") for (const s of [-1, 1]) { c.save(); c.translate(s * r * 0.95, kopf - r * 0.25); c.rotate(s * (-0.9 + wipp)); c.beginPath(); c.ellipse(0, r * 0.62, r * 0.27, r * 0.62, 0, 0, TAU); c.fill(); c.fillStyle = "#ff4fa0"; c.beginPath(); c.arc(0, r * 0.06, r * 0.2, 0, TAU); c.fill(); c.fillStyle = TINTE; c.restore(); }
+        if (f.wer === "mama") { c.beginPath(); c.moveTo(-r * 1.05, kopf - r * 0.2); c.bezierCurveTo(-r * 1.5, kopf + r * 0.8, -r * (1.35 + wipp), kopf + r * 1.5, -r * 0.9, kopf + r * 1.55); c.lineTo(r * 0.9, kopf + r * 1.55); c.bezierCurveTo(r * (1.35 - wipp), kopf + r * 1.5, r * 1.5, kopf + r * 0.8, r * 1.05, kopf - r * 0.2); c.closePath(); c.fill(); }
+        // Kopf und Gesicht
+        c.fillStyle = "#fff"; c.strokeStyle = TINTE; c.lineWidth = d * 0.8; c.beginPath(); c.arc(0, kopf, r, 0, TAU); c.fill(); c.stroke();
+        c.fillStyle = "rgba(255,90,160,0.45)"; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * r * 0.58, kopf + r * 0.26, r * 0.19, 0, TAU); c.fill(); }
+        c.lineWidth = d * 0.5; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * r * 0.36, kopf - r * 0.02, r * 0.15, Math.PI * 1.08, Math.PI * 1.92); c.stroke(); } // lachende Augen
+        c.fillStyle = "#8f0b58"; c.beginPath(); c.moveTo(-r * 0.42, kopf + r * 0.28); c.quadraticCurveTo(0, kopf + r * 0.40, r * 0.42, kopf + r * 0.28); c.quadraticCurveTo(r * 0.3, kopf + r * (0.62 + 0.2 * p.freude), 0, kopf + r * (0.64 + 0.2 * p.freude)); c.quadraticCurveTo(-r * 0.3, kopf + r * (0.62 + 0.2 * p.freude), -r * 0.42, kopf + r * 0.28); c.fill();
+        c.fillStyle = TINTE;
+        if (f.wer === "mama" || f.wer === "maedchen") { c.beginPath(); c.arc(0, kopf, r * 1.02, Math.PI * 1.04, Math.PI * 1.96); c.quadraticCurveTo(r * 0.5, kopf - r * 0.52, -r * 0.05, kopf - r * 0.6); c.quadraticCurveTo(-r * 0.6, kopf - r * 0.5, -r * 1.0, kopf - r * 0.12); c.fill(); }
+        else { c.beginPath(); c.moveTo(-r * 0.95, kopf - r * 0.36); for (let i = 0; i <= 6; i++) { const w = Math.PI * (1.12 + 0.76 * (i / 6)); c.lineTo(Math.cos(w - 0.07) * r * 1.22, kopf + Math.sin(w - 0.07) * r * 1.22); c.lineTo(Math.cos(w + 0.06) * r * 0.86, kopf + Math.sin(w + 0.06) * r * 0.86); } c.closePath(); c.fill(); }
+        if (f.wer === "papa") { c.fillStyle = "#ff4fa0"; c.strokeStyle = TINTE; c.lineWidth = 5; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(0, sch - 4); c.lineTo(s * 34, sch - 24); c.lineTo(s * 34, sch + 16); c.closePath(); c.fill(); c.stroke(); } }
+        // Partyhut
+        c.save(); c.translate(0, kopf - r * 0.86); c.rotate(f.von * -0.14); const hf = { bub: ["#ffd06e", "#ff4fa0"], papa: ["#c484ff", "#fff"], mama: ["#ffd06e", "#fff"], maedchen: ["#ff4fa0", "#ffd06e"] }[f.wer], hh = r * 1.25;
+        c.fillStyle = hf[0]; c.strokeStyle = TINTE; c.lineWidth = d * 0.5; const kegel = () => { c.beginPath(); c.moveTo(-r * 0.55, 0); c.lineTo(0, -hh); c.lineTo(r * 0.55, 0); c.quadraticCurveTo(0, r * 0.2, -r * 0.55, 0); c.closePath(); }; kegel(); c.fill(); c.save(); c.clip(); c.strokeStyle = hf[1]; c.lineWidth = r * 0.16; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-r, -hh * (0.05 + i * 0.32)); c.lineTo(r, -hh * (0.30 + i * 0.32)); c.stroke(); } c.restore(); c.strokeStyle = TINTE; c.lineWidth = d * 0.5; kegel(); c.stroke();
+        c.fillStyle = "#fff"; c.beginPath(); c.arc(0, -hh, r * 0.2, 0, TAU); c.fill(); c.stroke(); c.restore();
+        // Wunderkerze in der freien Hand
+        for (const [hand, frei, s] of [[hl, !p.handL && f.wer !== "maedchen", -1], [hr, !p.handR && f.wer !== "bub", 1]]) { if (!frei || p.kerze <= 0) continue;
+          const w = s < 0 ? p.armL : p.armR, ex = hand[0] + s * Math.sin(w) * 46, ey = hand[1] + Math.cos(w) * 46; c.strokeStyle = "#8a6a80"; c.lineWidth = 5; c.beginPath(); c.moveTo(...hand); c.lineTo(ex, ey); c.stroke();
+          c.save(); c.globalCompositeOperation = "lighter"; c.drawImage(PUNKT, ex - 60, ey - 60, 120, 120); c.restore(); const n0 = Math.floor(t * 30);
+          for (let i = 0; i < 13; i++) { const z = Math.sin((n0 * 13 + i) * 78.233 + f.x) * 43758.5453, u = z - Math.floor(z), wi = (i / 13) * TAU + u; c.strokeStyle = i % 2 ? "#ffd06e" : "#fff6d8"; c.lineWidth = 4; c.beginPath(); c.moveTo(ex + Math.cos(wi) * 10, ey + Math.sin(wi) * 10); c.lineTo(ex + Math.cos(wi) * (20 + 32 * u), ey + Math.sin(wi) * (20 + 32 * u)); c.stroke(); } }
+        c.restore();
+      };
+      const familie = (c, t) => {
+        const b = t / S, takt = Math.abs(Math.sin(b * Math.PI)), links = Math.sin(b * Math.PI) > 0 ? 1 : -1, sw = Math.sin((b * Math.PI) / 1);
+        const lage = FAMILIE.map((f, i) => {
+          const e = clamp((b - (f.an - 1)) / 1); let x = f.x + (1 - e) * f.von * 620, y = -Math.sin(e * Math.PI) * 230 * (e < 1 ? 1 : 0);
+          const p = { beinL: 0.28, beinR: 0.28, armL: 0.6, armR: 0.6, neig: 0, freude: 0.4, kerze: smooth(11.5, 12, b) };
+          if (e < 1) { p.beinL = p.beinR = 0.7 * Math.sin(e * Math.PI) + 0.25; p.armL = p.armR = 2.5; p.neig = -f.von * 0.18 * Math.sin(e * Math.PI); }
+          else if (b < 4) { y = -26 * takt; p.armL = p.armR = 1.6 + 0.8 * takt; }
+          else if (b < 12) { // wippen, Arme abwechselnd hoch
+            const g = (i % 2 ? 1 : -1) * links; y = -46 * takt; p.armL = 1.7 + g * 0.95 * takt; p.armR = 1.7 - g * 0.95 * takt; p.neig = 0.07 * sw * (i % 2 ? 1 : -1); p.beinL = 0.22 + 0.18 * takt; p.beinR = 0.22 + 0.18 * takt; }
+          else if (b < 16) { // Kicks zur Seite
+            y = -30 * takt; const k = 1.15 * takt; p.beinL = links > 0 ? 0.12 : 0.15 + k; p.beinR = links > 0 ? 0.15 + k : 0.12; p.neig = -0.13 * sw; p.armL = 2.3 + 0.3 * sw; p.armR = 2.3 - 0.3 * sw; }
+          else if (b < 20) { // Arme über dem Kopf schwenken
+            const s2 = Math.sin((b * Math.PI) / 2 + 0.2); y = -28 * takt; p.armL = 2.65 - 0.45 * s2; p.armR = 2.65 + 0.45 * s2; p.neig = 0.15 * s2; p.beinL = p.beinR = 0.3; }
+          else { const k = b < 21.4 ? takt * 70 : 0; y = -k; p.armL = p.armR = 2.2 + 0.4 * takt; p.beinL = p.beinR = 0.25 + 0.25 * takt; }
+          // Sprung mit der eigenen Ziffer, Schlusssprung für alle auf 22
+          const spr = (b0, l, hoch) => { const q = (b - b0 + l / 2) / l; if (q <= 0 || q >= 1) return; const k = Math.sin(q * Math.PI); y = Math.min(y, -hoch * k); p.armL = lerp(p.armL, 2.75, k); p.armR = lerp(p.armR, 2.75, k); p.beinL = lerp(p.beinL, 0.95, k); p.beinR = lerp(p.beinR, 0.95, k); p.neig *= 1 - k; p.freude = 1; };
+          spr(8 + i + 0.35, 1.3, 170); spr(22.3, 1.7, 230);
+          return { f, x, y, p };
+        });
+        // Ehepaar hält sich an der Hand
+        const zu = smooth(3.2, 3.9, b);
+        if (zu > 0) { const [, a, m] = lage, hx = (a.x + m.x) / 2, sa = -a.f.h * 0.66 + a.y, sm = -m.f.h * 0.66 + m.y, tief = b < 16 ? 90 + 40 * Math.cos(b * Math.PI * 2) : -70 - 40 * takt, hy = (sa + sm) / 2 + (b > 21.4 ? -110 : tief);
+          const inn = (o, s) => { const al = o.f.h * 0.33, sc = -o.f.h * 0.66, w = s > 0 ? o.p.armR : o.p.armL, frei = [s * Math.sin(w) * al, sc + Math.cos(w) * al], c0 = Math.cos(-o.p.neig), s0 = Math.sin(-o.p.neig), dx = hx - o.x, dy = hy - o.y, ziel = [dx * c0 - dy * s0, dx * s0 + dy * c0]; return [lerp(frei[0], ziel[0], zu), lerp(frei[1], ziel[1], zu)]; };
+          a.p.handR = inn(a, 1); m.p.handL = inn(m, -1); }
+        for (const { f, x, y } of lage) { const g = clamp(1 + y / 420); c.fillStyle = `rgba(170,40,110,${0.32 * g})`; c.beginPath(); c.ellipse(x, BODEN + 8, f.h * 0.26 * g, 17 * g, 0, 0, TAU); c.fill(); }
+        for (const o of lage) { if (o.f.an - 1 > b) continue; const st = o.y > -14 && b > o.f.an ? 0.05 * (1 + o.y / 14) : 0; c.save(); c.translate(o.x, BODEN + o.y); c.scale(1 + st, 1 - st); figur(c, o.f, o.p, t); c.restore(); }
+      };
+
+      // ---------- Schneeflocken ----------
+      const FLOCKEN = Array.from({ length: 110 }, () => ({ x: rnd() * W, y: rnd() * H, r: 2 + Math.pow(rnd(), 3) * 9, v: 70 + rnd() * 130, p: rnd() * TAU }));
+      const flocken = (c, t) => { c.fillStyle = "#fff"; for (const f of FLOCKEN) { c.globalAlpha = 0.5 + 0.4 * (f.r / 11); c.beginPath(); c.arc((f.x + Math.sin(t * 1.4 + f.p) * 28 + W) % W, (f.y + f.v * t) % H, f.r, 0, TAU); c.fill(); } c.globalAlpha = 1; };
+
+      const weltBild = (t) => { // Himmel mit Feuerwerk über der Landschaft
+        const c = welt; c.globalAlpha = 1; c.drawImage(land, 0, 0);
+        const b = blitz(t);
+        if (b > 0.01) { const g = c.createLinearGradient(0, 300, 0, H); g.addColorStop(0, "rgba(255,90,170,0)"); g.addColorStop(1, `rgba(255,170,215,${0.38 * b})`); c.save(); c.globalCompositeOperation = "lighter"; c.fillStyle = g; c.fillRect(0, 300, W, H - 300); c.restore(); }
+        strahlen(c, t); feuerwerk(c, t); zahl(c, t, false);
+        licht.clearRect(0, 0, W, H); feuerwerk(licht, t); zahl(licht, t, true);
+        klein.clearRect(0, 0, W / 4, H / 4); klein.filter = "blur(8px)"; klein.drawImage(licht.canvas, 0, 0, W / 4, H / 4); klein.filter = "none";
+        c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.6; c.drawImage(klein.canvas, 0, 0, W, H); c.restore();
+      };
+
+      // =====================================================================
+      const zeichne = (t) => {
+        const c = aus; weltBild(t);
+        const b = t / S, stoss = 0.045 * Math.exp(-Math.max(0, b - 4) * 1.2) * (b >= 4) + 0.045 * Math.exp(-Math.max(0, b - 22) * 1.2) * (b >= 22) + (b >= 4 ? 0.006 * schlagPuls(t) : 0);
+        c.setTransform(1, 0, 0, 1, 0, 0); c.save(); c.translate(W / 2, 1200); c.scale(1 + stoss, 1 + stoss); c.translate(-W / 2, -1200);
+        c.drawImage(welt.canvas, 0, 0); flocken(c, t); familie(c, t); c.restore();
+        konfetti(c, t);
+        for (const b0 of [4, 22]) { const q = t - b0 * S; if (q > 0 && q < 0.5) { c.fillStyle = `rgba(255,214,235,${0.42 * Math.exp(-q * 12)})`; c.fillRect(0, 0, W, H); } }
+      };
+
+      // ---------- Zeitachse ----------
+      const tl = gsap.timeline({ paused: true });
+      const uhr = { _t: 0, get t() { return this._t; }, set t(v) { this._t = v; zeichne(v); } };
+      tl.to(uhr, { t: D, duration: D, ease: "none" }, 0);
+      tl.fromTo("#gruss", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 6 * S);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      zeichne(0);
+      tl.seek(0);
+      window.__familieFertig();
+    </script>
+  </body>
+</html>

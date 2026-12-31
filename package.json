@@ -48,6 +48,8 @@
     "render:matterhorn-bg": "cd hyperframes/matterhorn && npx hyperframes render -f 30 -q high -o ../../remotion/public/hyperframes-matterhorn.mp4",
     "render:matterhorn": "python3 remotion/scripts/matterhorn-hiphop.py remotion/public/matterhorn-hiphop.wav && ffmpeg -y -i remotion/public/hyperframes-matterhorn.mp4 -i remotion/public/matterhorn-hiphop.wav -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart remotion/out/matterhorn-2027.mp4",
     "render:sterne-bg": "cd hyperframes/sterne && npx hyperframes render -f 30 -q high -o ../../remotion/public/hyperframes-sterne.mp4",
-    "render:sterne": "python3 remotion/scripts/sterne-hymne.py remotion/public/sterne-hymne.wav && ffmpeg -y -i remotion/public/hyperframes-sterne.mp4 -i remotion/public/sterne-hymne.wav -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart remotion/out/sterne-2027.mp4"
+    "render:sterne": "python3 remotion/scripts/sterne-hymne.py remotion/public/sterne-hymne.wav && ffmpeg -y -i remotion/public/hyperframes-sterne.mp4 -i remotion/public/sterne-hymne.wav -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart remotion/out/sterne-2027.mp4",
+    "render:familie-bg": "cd hyperframes/familie && npx hyperframes render -f 30 -q high -o ../../remotion/public/hyperframes-familie.mp4",
+    "render:familie": "python3 remotion/scripts/familie-party.py remotion/public/familie-party.wav && ffmpeg -y -i remotion/public/hyperframes-familie.mp4 -i remotion/public/familie-party.wav -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart remotion/out/familie-2027.mp4"
   }
 }
