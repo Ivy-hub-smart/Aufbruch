@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="de" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Great Vibes"; src: url("assets/great-vibes.woff2") format("woff2"); font-display: block; }
+      @font-face { font-family: "Limelight"; src: url("assets/limelight.woff2") format("woff2"); font-display: block; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #060402; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; }
+      .layer { position: absolute; inset: 0; }
+      #bild { display: block; width: 1080px; height: 1920px; }
+      .zeile { position: absolute; left: 0; width: 1080px; text-align: center; font-family: "Great Vibes", cursive; font-size: 176px; line-height: 1.25; color: #ffe6a3; text-shadow: 0 3px 0 #7a4d08, 0 0 30px rgba(255, 184, 60, 0.65), 0 0 12px rgba(0, 0, 0, 0.6); clip-path: inset(-20% 100% -20% 0); }
+      #z1 { top: 210px; }
+      #z2 { top: 385px; }
+    </style>
+    <script>
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["glamour"] = new Promise((fertig) => { window.__glamourFertig = fertig; });
+    </script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1080" data-height="1920">
+      <canvas id="bild" class="clip layer" data-start="0" data-duration="10" data-track-index="0" width="1080" height="1920"></canvas>
+      <div id="texte" class="clip layer" data-start="0" data-duration="10" data-track-index="1">
+        <!-- ↓ Text hier ändern (die Zahl 2027 steht unten in ZAHL) -->
+        <div id="z1" class="zeile">Ein gesundes</div>
+        <div id="z2" class="zeile">neues Jahr</div>
+      </div>
+    </div>
+    <script type="module">
+      // =====================================================================
+      // Silvester-Glamour 2027 in Gold. 120 BPM, 20 Schläge = 10 s (wie glamour-gala.py).
+      //   Schlag 0      Sternschnuppen ziehen über den Sternenhimmel
+      //   Schlag 3–6    «Ein gesundes neues Jahr» schreibt sich mit Funkeln
+      //   Schlag 8      Sternfeuerwerk, 2027 in Goldglitzer
+      //   Schlag 9–16   Feuerwerk, Sternschnuppen und Glitzerregen
+      //   Schlag 16/18  Finale
+      // Alles ist eine reine Funktion der Zeit (zeichne(t)).
+      // =====================================================================
+      const D = 10, W = 1080, H = 1920, TAU = Math.PI * 2, S = 0.5, UFER = 1500; // S = ein Schlag, UFER = Kante des spiegelnden Bodens
+      const ZAHL = "2027";
+      let seed = 777;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+      const smooth = (a, b, t) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+      const lerp = (a, b, x) => a + (b - a) * x;
+      const misch = (a, b, x) => a.map((v, i) => lerp(v, b[i], x));
+      const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+      const ebene = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c.getContext("2d", { willReadFrequently: true }); };
+      const aus = document.getElementById("bild").getContext("2d", { willReadFrequently: true });
+      const oben = ebene(W, UFER), licht = ebene(W / 4, UFER / 4), klein = ebene(W / 4, UFER / 4), spiegel = ebene(W / 2, UFER / 2);
+      await Promise.all([document.fonts.load('400px "Limelight"'), document.fonts.load('176px "Great Vibes"')]);
+
+      const punktBild = (f) => { const c = ebene(64, 64), g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, rgb(f, 1)); g.addColorStop(0.25, rgb(f, 0.42)); g.addColorStop(1, rgb(f, 0)); c.fillStyle = g; c.fillRect(0, 0, 64, 64); return c.canvas; };
+      const GOLDPUNKT = punktBild([255, 206, 110]), HELLPUNKT = punktBild([255, 242, 205]);
+      // vierzackiger Glanzstern
+      const FUNKEL = (() => { const c = ebene(200, 200); c.translate(100, 100); c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.75; c.drawImage(HELLPUNKT, -42, -42, 84, 84); c.globalAlpha = 1;
+        for (const [l, b, w] of [[98, 5, 0], [98, 5, Math.PI / 2], [42, 4, Math.PI / 4], [42, 4, -Math.PI / 4]]) { c.save(); c.rotate(w); const g = c.createLinearGradient(-l, 0, l, 0); g.addColorStop(0, "rgba(255,214,120,0)"); g.addColorStop(0.5, "#fffdf2"); g.addColorStop(1, "rgba(255,214,120,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(-l, 0); c.quadraticCurveTo(0, -b * 0.3, 0, -b); c.quadraticCurveTo(0, -b * 0.3, l, 0); c.quadraticCurveTo(0, b * 0.3, 0, b); c.quadraticCurveTo(0, b * 0.3, -l, 0); c.fill(); c.restore(); }
+        return c.canvas; })();
+      const funkel = (c, x, y, r, a, w = 0) => { if (a <= 0.01) return; c.save(); c.globalAlpha *= clamp(a); c.translate(x, y); c.rotate(w); c.drawImage(FUNKEL, -r, -r, r * 2, r * 2); c.restore(); };
+
+      // ---------- Himmel ----------
+      const HIMMEL = (() => { const c = ebene(W, UFER), g = c.createLinearGradient(0, 0, 0, UFER); g.addColorStop(0, "#050302"); g.addColorStop(0.6, "#150d04"); g.addColorStop(1, "#4a3008"); c.fillStyle = g; c.fillRect(0, 0, W, UFER);
+        c.globalCompositeOperation = "lighter"; for (let i = 0; i < 26; i++) { const u = i / 25, x = lerp(-120, 1200, u) + (rnd() - 0.5) * 220, y = lerp(1000, 120, u) + (rnd() - 0.5) * 260, r = 160 + rnd() * 200; c.globalAlpha = 0.075; c.drawImage(GOLDPUNKT, x - r, y - r, r * 2, r * 2); }
+        for (let i = 0; i < 700; i++) { const u = rnd(), q = i < 380, x = q ? lerp(-60, 1140, u) + (rnd() + rnd() - 1) * 190 : rnd() * W, y = q ? lerp(980, 100, u) + (rnd() + rnd() - 1) * 190 : rnd() * 1420; c.globalAlpha = 0.18 + rnd() * 0.5; c.fillStyle = rnd() < 0.5 ? "#ffe9b5" : "#ffffff"; c.beginPath(); c.arc(x, y, 0.6 + rnd() * 1.2, 0, TAU); c.fill(); }
+        return c.canvas; })();
+      const STERNE = Array.from({ length: 95 }, () => ({ x: rnd() * W, y: rnd() * 1430, r: 9 + Math.pow(rnd(), 3) * 46, p: rnd() * TAU, v: 1.6 + rnd() * 3.4 }));
+      const sterne = (c, t) => { for (const s of STERNE) { const a = Math.pow(0.5 + 0.5 * Math.sin(t * s.v + s.p), 3); funkel(c, s.x, s.y, s.r, 0.15 + 0.85 * a); } };
+      const BOKEH = Array.from({ length: 34 }, () => ({ x: rnd() * W, y: 700 + rnd() * 800, r: 16 + rnd() * 58, p: rnd() * TAU, v: 10 + rnd() * 26, a: 0.05 + rnd() * 0.12 }));
+      const bokeh = (c, t) => { for (const b of BOKEH) { const y = b.y - b.v * t, x = b.x + Math.sin(t * 0.6 + b.p) * 24, a = b.a * (0.65 + 0.35 * Math.sin(t * 1.7 + b.p)); c.fillStyle = `rgba(255,196,96,${a})`; c.beginPath(); c.arc(x, y, b.r, 0, TAU); c.fill(); c.strokeStyle = `rgba(255,226,160,${a * 1.3})`; c.lineWidth = 2; c.stroke(); } };
+
+      // ---------- Sternschnuppen ----------
+      const schnuppe = (schlag, x, y, l, w, d, gr) => ({ t0: schlag * S, x, y, l, w, d, gr, staub: Array.from({ length: 60 }, () => ({ u: rnd(), dx: (rnd() - 0.5) * 34, dy: rnd() * 46, r: 1.2 + rnd() * 2.8, p: rnd() * TAU })) });
+      const SCHNUPPEN = [ // Schlag, Start, Länge, Winkel, Dauer, Grösse
+        schnuppe(0.1, 1160, 120, 1500, 2.62, 1.0, 1.5), schnuppe(0.9, 620, -30, 1000, 2.45, 0.8, 0.9), schnuppe(1.5, 1130, 560, 1150, 2.7, 0.85, 1.1), schnuppe(2.4, -60, 120, 1300, 0.42, 0.9, 1.2), schnuppe(3.6, 1140, 820, 1200, 2.8, 0.85, 1.0), schnuppe(5, 1120, 60, 1250, 2.55, 0.85, 1.1), schnuppe(6.2, -40, 760, 1200, 0.3, 0.8, 1.0), schnuppe(6.8, 1120, 640, 700, 2.75, 0.6, 1.4),
+        schnuppe(9.6, 1140, 90, 1300, 2.7, 0.8, 1.2), schnuppe(11.4, -50, 60, 1250, 0.38, 0.8, 1.2), schnuppe(13.2, 1140, 980, 1200, 2.9, 0.8, 1.1), schnuppe(14.6, 1130, 100, 1300, 2.6, 0.85, 1.3), schnuppe(15.4, -40, 980, 1200, 0.24, 0.8, 1.1), schnuppe(17, 1140, 180, 1300, 2.72, 0.8, 1.3), schnuppe(17.2, -40, 180, 1300, 0.42, 0.8, 1.3)];
+      const schnuppen = (c, t) => { for (const s of SCHNUPPEN) { const q = (t - s.t0) / s.d; if (q < 0 || q > 2) continue;
+        const k = (u) => { const e = 1 - Math.pow(1 - clamp(u), 1.6); return [s.x + Math.cos(s.w) * s.l * e, s.y + Math.sin(s.w) * s.l * e + 90 * e * e]; }, a = q < 1 ? smooth(0, 0.1, q) * (1 - smooth(0.75, 1, q)) : 0;
+        if (a > 0) { const n = 26, von = Math.max(0, q - 0.34); c.lineCap = "round"; for (let i = 0; i < n; i++) { const u1 = i / n, u2 = (i + 1.2) / n, [x1, y1] = k(lerp(von, q, u1)), [x2, y2] = k(lerp(von, q, u2)); c.strokeStyle = `rgba(255,${lerp(180, 246, u1) | 0},${lerp(70, 214, u1) | 0},${a * u1 * u1 * 0.95})`; c.lineWidth = s.gr * (0.8 + 7 * u1); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
+          const [x, y] = k(q); c.globalAlpha = a; c.drawImage(GOLDPUNKT, x - 70 * s.gr, y - 70 * s.gr, 140 * s.gr, 140 * s.gr); c.globalAlpha = 1; funkel(c, x, y, 80 * s.gr, a, q * 2); }
+        for (const p of s.staub) { const d = q - p.u; if (d < 0 || d > 0.95 || p.u > 0.92) continue; const [x, y] = k(p.u), aa = Math.pow(1 - d / 0.95, 1.4) * (0.45 + 0.55 * Math.sin(t * 24 + p.p)); if (aa <= 0) continue; c.fillStyle = `rgba(255,224,140,${aa})`; c.beginPath(); c.arc(x + p.dx * (0.3 + d), y + p.dy * d * 1.4, p.r * s.gr, 0, TAU); c.fill(); } } };
+
+      // ---------- Feuerwerk ----------
+      const F = { gold: [255, 178, 48], hell: [255, 226, 150], weiss: [255, 228, 160], kupfer: [255, 148, 52], champ: [255, 214, 158] };
+      const STERNFORM = (u) => { const a = u * 10, i = Math.floor(a), f = a - i, e = (j) => { const w = -Math.PI / 2 + (j * TAU) / 10, r = j % 2 ? 0.42 : 1; return [Math.cos(w) * r, Math.sin(w) * r]; }, [x1, y1] = e(i), [x2, y2] = e(i + 1); return [lerp(x1, x2, f), lerp(y1, y2, f)]; };
+      const rakete = (schlag, x, y, k, f1, f2, art) => { const n = art === "weide" ? 130 : art === "stern" ? 240 : 210;
+        return { t0: schlag * S, x, y, k, f1, f2, art, funken: Array.from({ length: n }, (_, i) => {
+          let vx, vy, v = 820 * k * (0.94 + rnd() * 0.12), innen = i % 3 === 0;
+          if (art === "stern") { [vx, vy] = STERNFORM((i / n) * 2 % 1); innen = i >= n / 2; v = 860 * k * (innen ? 0.52 : 1); } else { const u = 1 - (2 * (i + 0.5)) / n, ph = i * 2.39996, s = Math.sqrt(1 - u * u); vx = s * Math.cos(ph); vy = s * Math.sin(ph); if (innen) v *= 0.55; }
+          return { vx, vy, v, ende: art === "weide" ? 2.2 + rnd() * 0.7 : 1.35 + rnd() * 0.7, p: rnd() * TAU, innen }; }) }; };
+      const RAKETEN = [
+        rakete(8, 540, 800, 1.7, F.gold, F.weiss, "stern"), rakete(9, 190, 1130, 0.95, F.hell, F.gold), rakete(9.5, 900, 1110, 0.95, F.gold, F.weiss), rakete(10, 170, 190, 0.85, F.champ, F.weiss, "stern"), rakete(11, 930, 180, 0.9, F.gold, F.kupfer), rakete(12, 540, 1120, 1.15, F.gold, F.weiss, "weide"),
+        rakete(13, 170, 1090, 0.9, F.champ, F.weiss, "stern"), rakete(13.5, 910, 1080, 0.95, F.kupfer, F.hell), rakete(14, 540, 120, 0.8, F.hell, F.gold), rakete(15, 900, 1110, 0.9, F.gold, F.weiss, "stern"), rakete(15.5, 190, 1110, 0.95, F.gold, F.champ),
+        rakete(16, 540, 1090, 1.3, F.gold, F.weiss, "stern"), rakete(16.5, 130, 200, 0.95, F.gold, F.hell), rakete(16.75, 950, 200, 0.95, F.champ, F.gold), rakete(17.5, 540, 90, 0.85, F.weiss, F.gold),
+        rakete(18, 540, 1080, 1.55, F.gold, F.weiss, "weide"), rakete(18, 150, 1060, 0.95, F.gold, F.weiss, "stern"), rakete(18, 930, 1060, 0.95, F.gold, F.weiss, "stern"), rakete(18.5, 160, 170, 0.9, F.hell, F.kupfer), rakete(18.5, 920, 170, 0.9, F.hell, F.kupfer)];
+      const feuerwerk = (c, t) => { c.lineCap = "round"; for (const r of RAKETEN) { const q = t - r.t0, auf = 0.8; if (q < -auf || q > 2.9) continue;
+          if (q < 0) { const s = clamp(1 + q / auf), y = (u) => lerp(UFER, r.y, 1 - (1 - u) * (1 - u)), y1 = y(s), y2 = y(Math.max(0, s - 0.16)), g = c.createLinearGradient(0, y1, 0, y2 + 1); g.addColorStop(0, "rgba(255,240,200,0.95)"); g.addColorStop(1, "rgba(255,170,50,0)"); c.strokeStyle = g; c.lineWidth = 6; c.beginPath(); c.moveTo(r.x, y1); c.lineTo(r.x, y2); c.stroke(); continue; }
+          const weide = r.art === "weide", b = weide ? 2.4 : 2.9, gr = weide ? 105 : r.art === "stern" ? 34 : 60;
+          const ort = (f, s) => { const w = (1 - Math.exp(-b * s)) / b; return [r.x + f.vx * f.v * w, r.y + f.vy * f.v * w + gr * s * s]; };
+          for (const f of r.funken) { const x = q / f.ende; if (x >= 1) continue;
+            const a = Math.pow(1 - x, 1.0) * (x > 0.5 ? 0.55 + 0.45 * Math.sin(t * 40 + f.p) : 1), [x1, y1] = ort(f, q), [x2, y2] = ort(f, Math.max(0, q - (weide ? 0.16 + 0.4 * x : 0.05 + 0.26 * x)));
+            c.strokeStyle = rgb(misch([255, 250, 228], f.innen ? r.f2 : r.f1, smooth(0, 0.1, x)), a * (weide ? 0.75 : 0.95)); c.lineWidth = lerp(weide ? 6 : 7.5, 3, x); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+            if (x > 0.45 && f.p < 1.1) funkel(c, x1, y1, 26, a * 1.2, f.p); }
+          const R = 300 * r.k; c.globalAlpha = 0.85 * Math.exp(-q * 8); c.drawImage(HELLPUNKT, r.x - R, r.y - R, R * 2, R * 2); c.globalAlpha = 1; } };
+      const blitz = (t) => { let s = 0; for (const r of RAKETEN) { const q = t - r.t0; if (q >= 0) s += 0.42 * r.k * Math.exp(-q * 3.4); } return clamp(s); };
+
+      // ---------- 2027 in Goldglitzer (einmal gemalt, drei Glitzerlagen funkeln abwechselnd) ----------
+      const ZW = 1080, ZH = 520, ZY = 640; // Lage des Zahlenbilds
+      const ZEICHEN = (() => { const m = ebene(10, 10); m.font = '400px "Limelight"'; const g = (400 * 930) / m.measureText(ZAHL).width, basis = ZH / 2 + g * 0.36;
+        const text = (c, art) => { c.font = `${g}px "Limelight"`; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.lineJoin = "round"; c[art](ZAHL, ZW / 2, basis); };
+        const maske = ebene(ZW, ZH); text(maske, "fillText");
+        const b = ebene(ZW, ZH); b.strokeStyle = "#4a2c02"; b.lineWidth = 26; b.translate(0, 9); text(b, "strokeText"); b.translate(0, -9); b.strokeStyle = "#8a5a0c"; b.lineWidth = 20; text(b, "strokeText"); b.strokeStyle = "#fff0bd"; b.lineWidth = 9; text(b, "strokeText");
+        const v = b.createLinearGradient(0, basis - g * 0.74, 0, basis); [[0, "#fff6cf"], [0.28, "#ffd566"], [0.5, "#d9971e"], [0.56, "#ffe594"], [0.8, "#f1b437"], [1, "#a86d0c"]].forEach(([p, f]) => v.addColorStop(p, f)); b.fillStyle = v; text(b, "fillText");
+        const lagen = [0, 1, 2].map(() => { const c = ebene(ZW, ZH); for (let i = 0; i < 5200; i++) { const r = 1 + rnd() * 2.4; c.fillStyle = ["#fffdf0", "#ffe9a8", "#fff6d2", "#b87a12", "#8a5606"][(rnd() * 5) | 0]; c.globalAlpha = 0.5 + rnd() * 0.5; c.save(); c.translate(rnd() * ZW, rnd() * ZH); c.rotate(rnd() * 3); c.fillRect(-r, -r, r * 2, r * 2); c.restore(); } c.globalAlpha = 1; c.globalCompositeOperation = "destination-in"; c.drawImage(maske.canvas, 0, 0); return c.canvas; });
+        const d = maske.getImageData(0, 0, ZW, ZH).data, punkte = []; while (punkte.length < 60) { const x = (rnd() * ZW) | 0, y = (rnd() * ZH) | 0; if (d[(y * ZW + x) * 4 + 3] > 200) punkte.push({ x, y, p: rnd() * TAU, v: 3 + rnd() * 4, r: 24 + rnd() * 52 }); }
+        return { bild: b.canvas, maske: maske.canvas, lagen, punkte }; })();
+      const glanz = ebene(ZW, ZH);
+      const zahl = (c, t) => { const q = t - 8 * S; if (q < 0) return;
+        const e = 1 - Math.pow(1 - clamp(q / 0.55), 3), puls = q > 0.6 ? 0.014 * Math.exp(-((t / S) % 1) * 4) : 0, s = lerp(1.35, 1, e) + puls;
+        c.save(); c.globalAlpha = clamp(q / 0.07); c.translate(W / 2, ZY + ZH / 2); c.scale(s, s); c.translate(-ZW / 2, -ZH / 2); const al = c.globalAlpha; c.drawImage(ZEICHEN.bild, 0, 0);
+        ZEICHEN.lagen.forEach((l, i) => { c.globalAlpha = al * (0.22 + 0.62 * Math.pow(0.5 + 0.5 * Math.sin(t * 7 + i * 2.1), 2)); c.drawImage(l, 0, 0); }); c.globalAlpha = al;
+        for (const t0 of [4.9, 6.9, 8.7]) { const u = (t - t0) / 0.8; if (u <= 0 || u >= 1) continue; const x = lerp(-200, ZW + 200, u); glanz.globalCompositeOperation = "source-over"; glanz.clearRect(0, 0, ZW, ZH); const g = glanz.createLinearGradient(x - 120, 0, x + 120, 60); g.addColorStop(0, "rgba(255,255,245,0)"); g.addColorStop(0.5, "rgba(255,255,245,0.95)"); g.addColorStop(1, "rgba(255,255,245,0)"); glanz.fillStyle = g; glanz.fillRect(0, 0, ZW, ZH); glanz.globalCompositeOperation = "destination-in"; glanz.drawImage(ZEICHEN.maske, 0, 0); c.drawImage(glanz.canvas, 0, 0); }
+        c.globalCompositeOperation = "lighter"; for (const p of ZEICHEN.punkte) { const a = Math.pow(0.5 + 0.5 * Math.sin(t * p.v + p.p), 14); funkel(c, p.x, p.y, p.r, a, 0.3 * Math.sin(p.p)); }
+        c.restore(); };
+
+      // ---------- Glitzerregen ab dem Feuerwerk ----------
+      const REGEN = Array.from({ length: 260 }, () => ({ x: rnd() * W, t0: 8 * S + Math.pow(rnd(), 1.3) * 5.4, v: 150 + rnd() * 260, r: 1.6 + Math.pow(rnd(), 3) * 6, p: rnd() * TAU, w: 4 + rnd() * 9 }));
+      const regen = (c, t) => { for (const g of REGEN) { const q = t - g.t0; if (q < 0) continue; const y = -20 + g.v * q; if (y > H) continue; const f = Math.abs(Math.sin(q * g.w + g.p)), x = g.x + 26 * Math.sin(q * 1.6 + g.p); c.fillStyle = `rgba(255,${200 + 50 * f | 0},${90 + 140 * f | 0},${0.35 + 0.65 * f})`; c.save(); c.translate(x, y); c.rotate(g.p + q); c.fillRect(-g.r, -g.r * f, g.r * 2, g.r * 2 * f + 0.6); c.restore(); if (f > 0.96 && g.r > 3) funkel(c, x, y, g.r * 9, (f - 0.96) * 22); } };
+
+      // Funkeln an der Schreibkante der Schrift
+      const SCHRIFT = [{ t0: 3 * S, d: 0.75, x1: 170, x2: 910, y: 325 }, { t0: 4.7 * S, d: 0.65, x1: 210, x2: 870, y: 500 }];
+      const feder = (c, t) => { for (const s of SCHRIFT) { const q = (t - s.t0) / s.d; if (q < 0 || q > 1.9) continue; if (q <= 1) { const x = lerp(s.x1, s.x2, q), y = s.y + 36 * Math.sin(q * 19); c.drawImage(GOLDPUNKT, x - 80, y - 80, 160, 160); funkel(c, x, y, 95, 1, q * 4); }
+        for (let i = 0; i < 44; i++) { const u = i / 44, d = q - u; if (d < 0 || d > 0.9) continue; const z = Math.abs(Math.sin(i * 91.7) * 1000) % 1, x = lerp(s.x1, s.x2, u) + (z - 0.5) * 50, y = s.y + 36 * Math.sin(u * 19) + d * d * 130 + (z - 0.5) * 60; funkel(c, x, y, 12 + 26 * z, (1 - d / 0.9) * (0.4 + 0.6 * Math.sin(t * 25 + i))); } } };
+
+      const zeichne = (t) => {
+        const o = oben, b = blitz(t); o.globalCompositeOperation = "source-over"; o.globalAlpha = 1; o.drawImage(HIMMEL, 0, 0);
+        o.save(); o.globalCompositeOperation = "lighter";
+        if (b > 0.01) { const g = o.createLinearGradient(0, 0, 0, UFER); g.addColorStop(0, `rgba(120,70,8,${0.18 * b})`); g.addColorStop(1, `rgba(214,136,24,${0.5 * b})`); o.fillStyle = g; o.fillRect(0, 0, W, UFER); }
+        sterne(o, t); bokeh(o, t); schnuppen(o, t); o.restore();
+        // dunkler Grund hinter Schrift und Zahl, damit alles lesbar bleibt
+        const dunkel = (y, r, a) => { if (a <= 0) return; o.save(); o.translate(W / 2, y); o.scale(1, r / 640); const g = o.createRadialGradient(0, 0, 0, 0, 0, 640); g.addColorStop(0, `rgba(8,5,2,${a})`); g.addColorStop(0.55, `rgba(8,5,2,${a * 0.75})`); g.addColorStop(1, "rgba(8,5,2,0)"); o.fillStyle = g; o.fillRect(-W / 2, -640, W, 1280); o.restore(); };
+        dunkel(425, 280, 0.62 * smooth(3 * S, 4.5 * S, t)); dunkel(900, 330, 0.5 * smooth(8.3 * S, 10 * S, t));
+        o.save(); o.globalCompositeOperation = "lighter"; feuerwerk(o, t); o.restore();
+        // Lichtschein
+        licht.clearRect(0, 0, W / 4, UFER / 4); licht.save(); licht.scale(0.25, 0.25); licht.globalCompositeOperation = "lighter"; feuerwerk(licht, t); schnuppen(licht, t); licht.restore();
+        klein.clearRect(0, 0, W / 4, UFER / 4); klein.filter = "blur(8px)"; klein.drawImage(licht.canvas, 0, 0); klein.filter = "none";
+        o.save(); o.globalCompositeOperation = "lighter"; o.globalAlpha = 0.75; o.drawImage(klein.canvas, 0, 0, W, UFER); o.restore();
+        zahl(o, t);
+        // Bild und Spiegelung im glänzenden Boden
+        const c = aus; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = "source-over"; c.fillStyle = "#060402"; c.fillRect(0, 0, W, H); c.drawImage(oben.canvas, 0, 0);
+        spiegel.filter = "blur(2.5px)"; spiegel.drawImage(oben.canvas, 0, 0, W / 2, UFER / 2); spiegel.filter = "none";
+        for (let y = 0; y < H - UFER; y += 5) { const u = y / (H - UFER), qy = (UFER - 6 - y * 2.35) / 2, dx = Math.sin(y * 0.09 - t * 3.2) * (2 + 15 * u) + Math.sin(y * 0.031 + t * 1.9) * 9 * u; c.globalAlpha = 0.72 - 0.5 * u; c.drawImage(spiegel.canvas, 0, Math.max(0, qy - 6), W / 2, 6, dx - 14, UFER + y, W + 28, 5.5); }
+        c.globalAlpha = 1; c.save(); c.globalCompositeOperation = "lighter";
+        const k = c.createLinearGradient(0, 0, W, 0); k.addColorStop(0, "rgba(255,190,80,0)"); k.addColorStop(0.5, `rgba(255,214,130,${0.55 + 0.45 * b})`); k.addColorStop(1, "rgba(255,190,80,0)"); c.fillStyle = k; c.fillRect(0, UFER - 2, W, 4); c.globalAlpha = 0.5; c.drawImage(GOLDPUNKT, -100, UFER - 60, W + 200, 120); c.globalAlpha = 1;
+        regen(c, t); feder(c, t); c.restore();
+        for (const [b0, a] of [[8, 0.6], [16, 0.25], [18, 0.4]]) { const q = t - b0 * S; if (q >= 0 && q < 0.5) { c.save(); c.globalCompositeOperation = "lighter"; c.fillStyle = `rgba(255,176,58,${a * Math.exp(-q * 11)})`; c.fillRect(0, 0, W, H); c.restore(); } }
+      };
+
+      // ---------- Zeitachse ----------
+      const tl = gsap.timeline({ paused: true });
+      const uhr = { _t: 0, get t() { return this._t; }, set t(v) { this._t = v; zeichne(v); } };
+      tl.to(uhr, { t: D, duration: D, ease: "none" }, 0);
+      for (const [id, s] of [["#z1", SCHRIFT[0]], ["#z2", SCHRIFT[1]]]) {
+        const l = ((s.x1 - 20) / W) * 100, r = 100 - ((s.x2 + 20) / W) * 100;
+        tl.fromTo(id, { clipPath: `inset(-20% ${100 - l}% -20% 0%)` }, { clipPath: `inset(-20% ${r}% -20% 0%)`, duration: s.d, ease: "none" }, s.t0);
+        tl.set(id, { clipPath: "inset(-20% 0% -20% 0%)" }, s.t0 + s.d);
+      }
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      zeichne(0);
+      tl.seek(0);
+      window.__glamourFertig();
+    </script>
+  </body>
+</html>

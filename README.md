@@ -495,3 +495,22 @@ npm run render:familie-bg && npm run render:familie
 ```
 
 Schrift: Titan One (SIL OFL).
+
+## Video: Silvester-Glamour 2027 (Gold, 10 Sekunden)
+
+Goldenes Feuerwerk mit Sternen, Sternschnuppen und Glitzerregen, gespiegelt in einem glänzenden
+Boden: „Ein gesundes neues Jahr“ schreibt sich mit Funkeln, dann erscheint 2027 in Goldglitzer
+(120 BPM).
+
+| Teil | Tool | Datei |
+|---|---|---|
+| Himmel, Sternschnuppen, Feuerwerk, Text | HyperFrames | `hyperframes/glamour/index.html` |
+| Disco-Gala-Musik (eigene Komposition und Synthese, lizenzfrei) | Python | `remotion/scripts/glamour-gala.py` |
+
+Fertiges Video: `remotion/out/glamour-2027.mp4`
+
+```bash
+npm run render:glamour-bg && npm run render:glamour
+```
+
+Schriften: Great Vibes und Limelight (SIL OFL).
