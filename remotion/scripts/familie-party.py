@@ -1,12 +1,12 @@
-"""Fröhlicher Partysong zum Familienvideo 2027 (eigene Komposition und Synthese, lizenzfrei).
+"""Après-Ski-Hüttenmusik zum Familienvideo 2027 (eigene Komposition und Synthese, lizenzfrei).
 
 python3 familie-party.py public/familie-party.wav
 
 144 BPM, 6 Takte = 10 s, C-Dur. Schläge wie in index.html:
-  0–4    Klatschen und Marimba, auf 1, 2, 3, 4 hüpft je eine Figur herein
-  4–8    Party mit Bass, Bläsern und Klavier
-  8–12   die Ziffern: vier steigende Treffer auf 8, 9, 10, 11
-  12–22  Refrain mit Kinderrufen, 22 Schlusssprung
+  0–4    Akkordeon-Auftakt mit Humpa-Bass und Kuhglocken, je Schlag hüpft eine Figur herein
+  4–8    Hüttenparty: Bassdrum, Klatschen, Humpa-Bass, Akkordeon, Trompeten
+  8–12   die Ziffern: vier steigende Treffer
+  12–22  Mitsing-Refrain («oh oh oh»), 22 Schlusssprung mit «Hey!»
 """
 import sys
 import wave
@@ -97,11 +97,22 @@ def hey():  # Gruppe ruft «Hey!»: Stimmen mit Formanten von E nach I
     return s / 9 * np.minimum(1, t / 0.015) * np.exp(-np.clip(t - 0.13, 0, None) * 13)
 
 
-def klavier(m, d):  # House-Piano: hell und kurz angeschlagen
-    t = zeit(d + 0.12)
-    f = hz(m)
-    s = sum(np.sin(2 * np.pi * f * k * np.sqrt(1 + 0.0004 * k * k) * t) / k**1.05 * np.exp(-t * (2.2 + 1.1 * k)) for k in range(1, 14) if f * k < 10000)
-    return (s + band(rausch(d + 0.12)[: len(t)], 1500, 6000) * np.exp(-t * 220) * 0.15) * np.minimum(1, t / 0.002) * np.clip((d + 0.12 - t) / 0.12, 0, 1)
+def gesang(m, d, von, vokal="o", weich=0.06):
+    """Eine gesungene Note: Obertöne durch die Resonanzen eines Vokals, mit Gleiten und Vibrato."""
+    F = {"a": ((750, 110, 1), (1200, 130, .6), (2750, 220, .32), (3300, 260, .22)),
+         "o": ((480, 100, 1), (880, 120, .55), (2650, 220, .22), (3200, 260, .16))}[vokal]
+    t = zeit(d + 0.14)
+    vib = 0.010 * np.sin(2 * np.pi * (5.3 + rng.uniform(-.3, .3)) * t + rng.random() * 6) * np.clip(t / 0.35 - 0.45, 0, 1)
+    f = hz(m) * 2 ** ((von - m) / 12 * np.exp(-t * 17)) * (1 + vib + 0.0015 * np.sin(2 * np.pi * 1.7 * t + rng.random() * 6))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    s = np.zeros_like(t)
+    for k in range(1, 34):
+        fk = f * k
+        if fk.min() > 5200:
+            break
+        s += np.sin(ph * k + k * 0.4) / k**0.85 * (0.05 + sum(a * np.exp(-0.5 * ((fk - c) / b) ** 2) for c, b, a in F))
+    s += band(rausch(d + 0.14)[: len(t)], 1500, 6000) * 0.012
+    return s * np.minimum(1, t / weich) * np.clip((d + 0.14 - t) / 0.14, 0, 1)
 
 
 def kinder():  # dieselben Rufe, höher und kürzer
@@ -120,69 +131,94 @@ def hopp():  # «Boing» beim Hereinhüpfen
     return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / 0.26)
 
 
-# Akkorde: (Schlag, Ende, Bass, Griff)
-TEIL = [(0, 4, 36, (60, 64, 67)), (4, 6, 36, (60, 64, 67)), (6, 8, 41, (60, 65, 69)), (8, 9, 36, (60, 64, 67)), (9, 10, 38, (62, 65, 69)), (10, 11, 40, (64, 67, 71)), (11, 12, 43, (62, 67, 71)),
-        (12, 14, 41, (60, 65, 69)), (14, 16, 36, (60, 64, 67)), (16, 18, 45, (60, 64, 69)), (18, 20, 41, (60, 65, 69)), (20, 22, 43, (59, 62, 67))]
-for a, e, bass, akk in TEIL:
+def akkordeon(m, d):  # drei leicht verstimmte Zungen, dazu die Oktave, atmender Balg
+    t = zeit(d + 0.03)
+    s = np.zeros_like(t)
+    for v, okt, g in ((-0.005, 1, .8), (0, 1, 1), (0.0055, 1, .8), (0.001, 2, .45), (0, 0.5, .35)):
+        f, p = hz(m) * okt * (1 + v), rng.random() * 6
+        for k in range(1, 16):
+            if f * k > 9000:
+                break
+            s += g * np.sin(2 * np.pi * f * k * t + p * k) / k**0.9 * (1 if k % 2 else 0.6) / (1 + (f * k / 3800) ** 2)
+    return s / 3 * np.minimum(1, t / 0.012) * np.clip((d + 0.03 - t) / 0.03, 0, 1) * (1 + 0.12 * np.sin(2 * np.pi * 6.2 * t))
+
+
+def tuba(m, d):
+    t = zeit(d + 0.04)
+    ph = 2 * np.pi * np.cumsum(hz(m) * (1 - 0.05 * np.exp(-t * 40))) / SR
+    return sum(np.sin(ph * k) * a for k, a in ((1, 1), (2, .7), (3, .42), (4, .22), (5, .1))) * np.minimum(1, t / 0.012) * np.exp(-t * 3.2) * np.clip((d + 0.04 - t) / 0.04, 0, 1)
+
+
+def kuhglocke(f):
+    t = zeit(0.5)
+    return sum(a * np.sin(2 * np.pi * f * v * t) * np.exp(-t * z) for v, a, z in ((1, 1, 9), (1.51, .7, 12), (2.63, .4, 18), (3.9, .25, 26))) * np.minimum(1, t / 0.001)
+
+
+# Akkorde: (Schlag, Ende, Grundton, Quinte im Bass, Griff)
+TEIL = [(0, 4, 36, 43, (60, 64, 67)), (4, 6, 36, 43, (60, 64, 67)), (6, 8, 43, 38, (59, 62, 67)), (8, 9, 36, 43, (60, 64, 67)), (9, 10, 38, 45, (62, 65, 69)), (10, 11, 40, 47, (64, 67, 71)), (11, 12, 43, 38, (62, 67, 71)),
+        (12, 14, 36, 43, (60, 64, 67)), (14, 16, 41, 36, (60, 65, 69)), (16, 18, 36, 43, (60, 64, 67)), (18, 20, 43, 38, (59, 62, 67)), (20, 22, 43, 38, (59, 65, 67))]
+for a, e, g1, g2, akk in TEIL:
     for b in range(a, e):
-        add(kick(), b, 0.72 if a >= 4 else 0.45)
+        voll = a >= 4
+        add(kick(), b, 0.74 if voll else 0.42)
+        add(tuba((g1 if (b - a) % 2 == 0 else g2), 0.42 * S), b, 0.44, 0, 0.06)      # Hum
+        add(saege((g1 if (b - a) % 2 == 0 else g2) + 12, 0.36 * S, 900, 1, 0), b, 0.16)
+        for m in akk:                                                                    # pa!
+            add(akkordeon(m + 12, 0.26 * S), b + 0.5, 0.105, -0.3 + 0.1 * (m % 7), 0.18)
+            add(akkordeon(m, 0.26 * S), b + 0.5, 0.075, 0.3, 0.18)
+        add(hat(0.09), b + 0.5, 0.17 if voll else 0.09, 0.3)
+        if voll:
+            add(hat(0.03), b + 0.25, 0.05, -0.3); add(hat(0.03), b + 0.75, 0.06, -0.3)
         if b % 2:
-            add(clap(), b, 0.40)
-        add(hat(0.08), b + 0.5, 0.17, 0.3)
-        if a < 4:
-            continue
-        for q in (0.25, 0.75):
-            add(hat(0.03), b + q, 0.07, -0.3)
-        add(saege(bass, 0.40 * S, 1000, 3, 0.004), b + 0.5, 0.40, 0, 0.02, pump)     # hüpfender Bass
-        add(saege(bass + 12, 0.18 * S, 1300, 3, 0.004), b + 0.75, 0.20, 0, 0.02, pump)
-        for m in akk:
-            add(klavier(m + 12, 0.35 * S), b + 0.5, 0.13, (m - 65) / 9, 0.25)
-            add(saege(m, S, 2400, 5, 0.009, 0.02), b, 0.034, (m - 65) / 9, 0.25, pump)
-        if a >= 12:                                                                   # Tamburin
-            for q in np.arange(0, 1, 0.25):
-                add(hat(0.05), b + q, 0.06 if q % 0.5 else 0.10, -0.6)
+            add(clap(), b, 0.44 if voll else 0.32, 0, 0.2)
+        if a >= 12:
+            add(clap(), b + 0.5, 0.12, 0.4, 0.2)
 
-# Einleitung: Marimba läuft hoch, bei jedem Hüpfer ein «Boing» und ein Treffer
-for i, m in enumerate((72, 76, 79, 76, 74, 77, 81, 77)):
-    add(marimba(m), i * 0.5, 0.34, 0.3 * (-1) ** i, 0.35)
-for b, m, pan in ((1, 79, -.6), (2, 72, -.2), (3, 76, .2), (4, 84, .6)):
-    add(hopp(), b - 0.62, 0.17, pan, 0.2); add(marimba(m + 12), b, 0.24, pan, 0.4)
-for q in np.arange(3, 4, 0.25):
-    add(clap(), q, 0.14 + 0.16 * (q - 3), 0.1)
-
-# Bläser: eigene Melodie, bei den Ziffern vier steigende Treffer
-MELODIE = [(4, 79, .45), (4.5, 76, .45), (5, 79, .45), (5.75, 81, .5), (6.5, 81, .45), (7, 77, .45), (7.5, 79, .45),
-           (12, 81, .7), (12.75, 81, .22), (13, 84, .45), (13.5, 81, .45), (14, 79, .9), (15, 76, .45), (15.5, 79, .45),
-           (16, 84, .7), (16.75, 83, .22), (17, 81, .45), (17.5, 79, .45), (18, 81, .45), (18.5, 77, .45), (19, 84, .9), (20, 83, .45), (20.5, 79, .45), (21, 83, .45), (21.5, 86, .45)]
+# Melodie: Akkordeon mit Vorschlag, ab 4 mit Trompeten
+MELODIE = [(0, 67, .45), (.5, 72, .45), (1, 76, .7), (1.75, 74, .22), (2, 72, .45), (2.5, 76, .45), (3, 79, .9),
+           (4, 79, .45), (4.5, 76, .45), (5, 72, .45), (5.5, 76, .45), (6, 74, .45), (6.5, 79, .45), (7, 83, .45), (7.5, 79, .45),
+           (12, 79, .7), (12.75, 79, .22), (13, 76, .45), (13.5, 79, .45), (14, 81, .9), (15, 77, .9),
+           (16, 79, .7), (16.75, 79, .22), (17, 76, .45), (17.5, 72, .45), (18, 74, .9), (19, 79, .9),
+           (20, 77, .45), (20.5, 77, .22), (20.75, 77, .22), (21, 74, .45), (21.5, 71, .45)]
 for b, m, d in MELODIE:
-    add(blaeser(m, d * S), b, 0.105, 0.15, 0.3); add(blaeser(m - 12, d * S), b, 0.040, -0.4, 0.3)
-    add(marimba(m + 12), b, 0.13, -0.2, 0.35); add(saege(m + 12, d * S * 0.8, 6000, 3, 0.007), b, 0.028, -0.15, 0.3)
-for i, (_, _, _, akk) in enumerate(TEIL[3:7]):
-    for m in akk + (akk[0] + 12,):
-        add(blaeser(m + 12, 0.42 * S), 8 + i, 0.075, (m - 66) / 14, 0.4)
-    add(hopp(), 8 + i - 0.35, 0.12, -0.6 + 0.4 * i, 0.2)
-    for j, z in enumerate((0, 4, 7, 12)):
-        add(marimba(akk[0] + 12 + z), 8 + i + 0.5 + j * 0.125, 0.15, -0.6 + 0.4 * i, 0.4)
+    add(akkordeon(m + 12, d * S), b, 0.17, -0.2, 0.22); add(akkordeon(m, d * S), b, 0.13, 0.2, 0.22)
+    if b >= 4:
+        terz = {79: 76, 76: 72, 72: 67, 74: 71, 83: 79, 81: 77, 77: 74, 71: 67}[m]
+        add(blaeser(m, d * S), b, 0.095, 0.15, 0.25); add(blaeser(terz, d * S), b, 0.055, -0.45, 0.25)
+    if b >= 12:                                                                          # ganze Hütte singt mit
+        for i in range(7):
+            m2 = m - 12 if i < 4 else m - 24 + 12 * (i == 6)
+            add(gesang(m2 + rng.normal(0, 0.13), d * S * 0.9, m2 - 0.6, "o" if d < .8 else "a", 0.03), b + abs(rng.normal(0, 0.03)), 0.075, rng.uniform(-.8, .8), 0.35)
 
-for b, g in ((3.5, .30), (5.5, .30), (7.5, .34), (11.5, .36), (13.5, .30), (15.5, .36), (17.5, .30), (19.5, .36), (21.5, .32), (22, .42)):
-    add(kinder(), b, g, 0.35, 0.3); add(kinder(), b + 0.03, g * 0.8, -0.35, 0.3); add(hey(), b, g * 0.7, 0, 0.3)
+# Ziffern: vier steigende Treffer
+for i, (_, _, _, _, akk) in enumerate(TEIL[3:7]):
+    for m in akk + (akk[0] + 12,):
+        add(blaeser(m + 12, 0.42 * S), 8 + i, 0.075, (m - 66) / 14, 0.3); add(akkordeon(m + 12, 0.42 * S), 8 + i, 0.08, 0, 0.2)
+    add(hopp(), 8 + i - 0.35, 0.11, -0.6 + 0.4 * i, 0.2)
+    add(hey(), 8 + i + 0.5, 0.22, 0.2 * (-1) ** i, 0.3)
+
+for b, pan in ((1, -.6), (2, -.2), (3, .2), (4, .6)):                                     # Hereinhüpfen
+    add(hopp(), b - 0.62, 0.15, pan, 0.2)
+for b, f in ((0, 640), (.5, 820), (2, 640), (2.5, 820), (4, 700), (12, 640), (13.5, 820), (14, 700), (15.5, 860), (16, 640), (17.5, 820), (19.5, 860), (22, 700)):
+    add(kuhglocke(f), b, 0.13, 0.55 if f > 750 else -0.55, 0.3)
+
+for b, g in ((3.5, .36), (7.5, .40), (11.5, .42), (15.5, .34), (19.5, .40), (21.5, .40), (22, .52)):
+    add(hey(), b, g, 0, 0.3); add(kinder(), b + 0.02, g * 0.6, 0.35, 0.3)
 for q in np.arange(20.5, 22, 0.25):
     add(clap(), q, 0.12 + 0.12 * (q - 20.5), 0.1, 0.2)
 
-for b, x, k in ((0, 540, 1.5), (1.5, 200, .8), (4, 540, 1.6), (6, 920, .8), (8, 190, .8), (9, 410, .7), (10, 670, .7), (11, 890, .8), (13, 140, .9), (16, 540, 1.1), (18, 960, .9), (20, 160, .9), (22, 540, 1.7)):   # Feuerwerk
+for b, x, k in ((0, 540, 1.3), (1.5, 200, .7), (4, 540, 1.5), (6, 920, .7), (8, 190, .8), (9, 410, .7), (10, 670, .7), (11, 890, .8), (13, 140, .8), (16, 540, 1), (18, 960, .8), (20, 160, .8), (22, 540, 1.6)):   # Feuerwerk
     t = zeit(1.0)
-    add(band(rausch(1.0), 40, 700) * np.exp(-t * 7), b, 0.14 * k, (x - 540) / 600, 0.6)
+    add(band(rausch(1.0), 40, 700) * np.exp(-t * 7), b, 0.12 * k, (x - 540) / 600, 0.5)
 for b in (4, 12, 22):
     t = zeit(1.6)
-    add(band(rausch(1.6), 4000, 12000) * np.exp(-t * 3), b, 0.16, 0.2, 0.3)
+    add(band(rausch(1.6), 4000, 12000) * np.exp(-t * 3), b, 0.15, 0.2, 0.3)
 
 # Schluss auf Schlag 22
-add(kick(), 22, 0.8); add(clap(), 22, 0.4, 0, 0.4)
-for m in (36, 48, 55, 60, 64, 67, 72, 76, 79):
-    add(saege(m, 0.40, 4500, 5, 0.008, 0.005, 0.25), 22, 0.070, (m - 60) / 40, 0.5)
-add(blaeser(84, 0.45), 22, 0.11, 0.1, 0.5); add(blaeser(79, 0.45), 22, 0.07, -0.3, 0.5)
-for i, m in enumerate((84, 88, 91, 96)):
-    add(marimba(m), 22 + i * 0.125, 0.2, 0.2, 0.5)
+add(kick(), 22, 0.8); add(clap(), 22, 0.4, 0, 0.4); add(tuba(36, 0.5), 22, 0.5)
+for m in (60, 64, 67, 72, 76, 79, 84):
+    add(akkordeon(m, 0.42), 22, 0.12, (m - 70) / 20, 0.4)
+add(blaeser(84, 0.45), 22, 0.11, 0.1, 0.4); add(blaeser(79, 0.45), 22, 0.07, -0.3, 0.4)
 
 # Sidechain: Bass und Flächen weichen der Bassdrum
 q = (np.arange(n) / SR / S) % 1.0

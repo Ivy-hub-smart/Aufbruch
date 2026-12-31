@@ -477,7 +477,7 @@ npm run render:sterne-bg && npm run render:sterne
 Berge aus offenen Höhendaten (AWS Terrain Tiles / Mapzen, u. a. EU-DEM Copernicus und SRTM),
 überhöht und mit Felsstruktur ergänzt. Schrift: Cinzel (SIL OFL).
 
-## Video: Familienparty 2027 (Pink, 10 Sekunden)
+## Video: Familienparty 2027 (Pink und Weiss, 10 Sekunden)
 
 Pinkes Feuerwerk mit Herzen über den Bergen, davor tanzt eine Strichmännchen-Familie (Ehepaar und
 zwei Kinder) mit Partyhüten: „Ein gesundes neues Jahr“, dann springt 2 – 0 – 2 – 7 Ziffer für
@@ -486,7 +486,7 @@ Ziffer herein und bei jeder Ziffer hüpft eine Figur mit (144 BPM).
 | Teil | Tool | Datei |
 |---|---|---|
 | Familie, Feuerwerk, Konfetti, Text | HyperFrames | `hyperframes/familie/index.html` |
-| Partysong (eigene Komposition und Synthese, lizenzfrei) | Python | `remotion/scripts/familie-party.py` |
+| Après-Ski-Hüttenmusik (eigene Komposition und Synthese, lizenzfrei) | Python | `remotion/scripts/familie-party.py` |
 
 Fertiges Video: `remotion/out/familie-2027.mp4`
 
