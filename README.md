@@ -480,7 +480,7 @@ Berge aus offenen Höhendaten (AWS Terrain Tiles / Mapzen, u. a. EU-DEM Copernic
 ## Video: Familienparty 2027 (Pink und Weiss, 10 Sekunden)
 
 Pinkes Feuerwerk mit Herzen über den Bergen, davor tanzt eine Strichmännchen-Familie (Ehepaar und
-zwei Kinder) mit Partyhüten: „Ein gesundes neues Jahr“, dann springt 2 – 0 – 2 – 7 Ziffer für
+zwei Kinder) mit Partyhüten und Ski: „Ein gesundes neues Jahr“, dann springt 2 – 0 – 2 – 7 Ziffer für
 Ziffer herein und bei jeder Ziffer hüpft eine Figur mit (144 BPM).
 
 | Teil | Tool | Datei |
