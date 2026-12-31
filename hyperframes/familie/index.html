@@ -12,6 +12,7 @@
       .layer { position: absolute; inset: 0; }
       #bild { display: block; width: 1080px; height: 1920px; }
       #gruss { position: absolute; left: 0; top: 236px; width: 1080px; text-align: center; opacity: 0; font-size: 116px; line-height: 1.08; color: #fff; text-shadow: 0 6px 0 #a30f63, 0 10px 34px rgba(50, 0, 50, 0.55); }
+      #name { position: absolute; left: 0; top: 1688px; width: 1080px; text-align: center; opacity: 0; font-size: 124px; line-height: 1.1; color: #a30f63; text-shadow: 0 0 14px #fff, 0 0 26px #fff; }
     </style>
     <script>
       window.__hf = window.__hf || {};
@@ -25,6 +26,7 @@
       <div id="texte" class="clip layer" data-start="0" data-duration="10" data-track-index="1">
         <!-- ↓ Text hier ändern (die Zahl 2027 steht unten in ZAHL) -->
         <div id="gruss">Ein gesundes<br />neues Jahr</div>
+        <div id="name">Yvonne</div>
       </div>
     </div>
     <script type="module">
@@ -35,6 +37,7 @@
       //   Schlag 6      «Ein gesundes neues Jahr»
       //   Schlag 8–11   2 – 0 – 2 – 7, bei jeder Ziffer springt eines der Strichmännchen mit
       //   Schlag 12–22  Tanz mit Konfetti: Kicks, Winken, Schlusssprung auf 22
+      //   Schlag 18     «Yvonne» unter der Familie
       // Alles ist eine reine Funktion der Zeit (zeichne(t)).
       // =====================================================================
       const D = 10, W = 1080, H = 1920, TAU = Math.PI * 2, S = 60 / 144; // S = ein Schlag
@@ -157,7 +160,7 @@
         if (y > H + 30) continue; c.save(); c.translate(x, y); c.rotate(k.w + q * k.d * 0.5); c.scale(1, Math.cos(q * k.d + k.w)); c.fillStyle = k.f; c.fillRect(-k.g / 2, -k.g / 3, k.g, k.g * 0.66); c.restore(); } };
 
       // ---------- Familie aus Strichmännchen (Füsse = 0/0) ----------
-      const TINTE = "#4a0a45", BODEN = 1742;
+      const TINTE = "#4a0a45", BODEN = 1650;
       const FAMILIE = [ // x, Grösse, wer, Ankunft (Schlag), Richtung
         { x: 172, h: 330, wer: "bub", an: 1, von: -1 }, { x: 402, h: 520, wer: "papa", an: 2, von: -1 }, { x: 678, h: 490, wer: "mama", an: 3, von: 1 }, { x: 908, h: 310, wer: "maedchen", an: 4, von: 1 }];
       const glied = (c, x0, y0, x1, y1, bieg) => { const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, dx = x1 - x0, dy = y1 - y0; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(mx - dy * bieg, my + dx * bieg, x1, y1); c.stroke(); };
@@ -217,7 +220,7 @@
           else { const k = b < 21.4 ? takt * 70 : 0; y = -k; p.armL = p.armR = 2.2 + 0.4 * takt; p.beinL = p.beinR = 0.25 + 0.25 * takt; }
           // Sprung mit der eigenen Ziffer, Schlusssprung für alle auf 22
           const spr = (b0, l, hoch) => { const q = (b - b0 + l / 2) / l; if (q <= 0 || q >= 1) return; const k = Math.sin(q * Math.PI); y = Math.min(y, -hoch * k); p.armL = lerp(p.armL, 2.75, k); p.armR = lerp(p.armR, 2.75, k); p.beinL = lerp(p.beinL, 0.95, k); p.beinR = lerp(p.beinR, 0.95, k); p.neig *= 1 - k; p.freude = 1; };
-          spr(8 + i + 0.35, 1.3, 170); spr(22.3, 1.7, 230);
+          spr(8 + i + 0.35, 1.3, 170); spr(22.3, 1.7, 150);
           return { f, x, y, p };
         });
         // Ehepaar hält sich an der Hand
@@ -258,6 +261,7 @@
       const uhr = { _t: 0, get t() { return this._t; }, set t(v) { this._t = v; zeichne(v); } };
       tl.to(uhr, { t: D, duration: D, ease: "none" }, 0);
       tl.fromTo("#gruss", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 6 * S);
+      tl.fromTo("#name", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 18 * S);
 
       window.__timelines = window.__timelines || {};
       window.__timelines["main"] = tl;
