@@ -171,6 +171,19 @@ for m in (43, 55, 59, 62, 67, 71, 74, 79):
 add(blaeser(79, 0.45), 22, 0.12, 0.1, 0.5); add(blaeser(74, 0.45), 22, 0.07, -0.3, 0.5)
 add(hey(), 22, 0.5, 0, 0.5)
 
+# Mit «vier» als zweitem Argument: vier Schneemänner fliegen herein (Landung auf 15, 16, 17, 18)
+if sys.argv[2:] == ["vier"]:
+    for b, seite, gross in ((15, -1, 1), (16, 1, 1), (17, -1, 0), (18, 1, 0)):
+        t = zeit(0.8)                             # Fahrtwind, von der Seite zur Mitte
+        r = band(rausch(0.8), 600 if gross else 1200, 5500) * (t / 0.8) ** 1.6
+        for j in range(6):
+            i0, i1 = j * len(t) // 6, (j + 1) * len(t) // 6
+            add(r[i0:i1], b - 0.8 / S + i0 / SR / S, 0.26, seite * (0.95 - 0.1 * j), 0.1)
+        t = zeit(0.35)                            # Landung im Schnee
+        add(band(rausch(0.35), 300, 4500) * np.exp(-t * 14), b, 0.34, seite * 0.4, 0.2)
+        s = hey()                                 # Kinder rufen höher
+        add(s if gross else np.interp(np.arange(0, len(s), 1.45), np.arange(len(s)), s), b, 0.48, seite * 0.4, 0.3)
+
 # Sidechain: Bass und Flächen weichen der Bassdrum
 q = (np.arange(n) / SR / S) % 1.0
 mix += pump * (0.25 + 0.75 * np.clip(q / 0.38, 0, 1) ** 1.3)

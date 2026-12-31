@@ -518,3 +518,15 @@ Zweite Fassung mit erdigem Südstaaten-Rock statt Disco (eigenes Riff, lizenzfre
 `remotion/out/glamour-rock-2027.mp4`
 
 Schriften: Great Vibes und Limelight (SIL OFL).
+
+## Video: Après-Ski 2027 mit vier Schneemännern (Pink, 10 Sekunden)
+
+Wie „Après-Ski 2027“, aber am Schluss fliegen vier Schneemänner auf Ski herein (zwei Erwachsene
+und zwei Kinder), landen auf den Schlag und tanzen. Quelle: `hyperframes/apresski-vier/index.html`,
+Musik: `remotion/scripts/apresski-beat.py … vier`.
+
+Fertiges Video: `remotion/out/apresski-vier-2027.mp4`
+
+```bash
+npm run render:apresski-vier-bg && npm run render:apresski-vier
+```
