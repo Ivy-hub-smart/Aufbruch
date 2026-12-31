@@ -38,6 +38,8 @@
     "render:neujahr-bg": "cd hyperframes/neujahr && npx hyperframes render -f 30 -q high -o ../../remotion/public/hyperframes-neujahr.mp4",
     "render:neujahr": "python3 remotion/scripts/neujahr-sound.py remotion/public/neujahr-sound.wav && ffmpeg -y -i remotion/public/hyperframes-neujahr.mp4 -i remotion/public/neujahr-sound.wav -c:v libx264 -crf 18 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart remotion/out/neujahr-2027.mp4",
     "render:walzer-bg": "cd hyperframes/walzer && npx hyperframes render -f 30 -q high -o ../../remotion/public/hyperframes-walzer.mp4",
-    "render:walzer": "python3 remotion/scripts/walzer-musik.py remotion/public/walzer-musik.wav && ffmpeg -y -i remotion/public/hyperframes-walzer.mp4 -i remotion/public/walzer-musik.wav -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart remotion/out/walzer-2027.mp4"
+    "render:walzer": "python3 remotion/scripts/walzer-musik.py remotion/public/walzer-musik.wav && ffmpeg -y -i remotion/public/hyperframes-walzer.mp4 -i remotion/public/walzer-musik.wav -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart remotion/out/walzer-2027.mp4",
+    "render:traviata-bg": "cd hyperframes/traviata && npx hyperframes render -f 30 -q high -o ../../remotion/public/hyperframes-traviata.mp4",
+    "render:traviata": "python3 remotion/scripts/traviata-musik.py remotion/public/traviata-musik.wav && ffmpeg -y -i remotion/public/hyperframes-traviata.mp4 -i remotion/public/traviata-musik.wav -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart remotion/out/traviata-2027.mp4"
   }
 }

@@ -379,3 +379,21 @@ npm run render:walzer-bg && npm run render:walzer
 
 Texte oben in `index.html` (`<div id="texte">`), Kleiderfarben in `TOENE`, Aufstellungen in
 `HERZ` und `zahl`, Tempo in `TAKT`/`T1` (gleich in `walzer-musik.py`). Schrift: Federo (SIL OFL).
+
+## Video: La Traviata 2027 (Orange, 10 Sekunden)
+
+Die Kurzfassung des Ballsaals: ein Paar, dann alle, Rosette, Herz, 2027 („Ein gesundes und
+glückliches 2027“). Dazu der Anfang des Trinklieds „Libiamo ne' lieti calici“ aus Giuseppe
+Verdis „La Traviata“ (1853, gemeinfrei) im Originaltempo, eigene Synthese. Notenvorlage:
+Mutopia-2008/01/13-1215 (CC0).
+
+| Teil | Tool | Datei |
+|---|---|---|
+| Parkett, Tanzpaare, Aufstellungen, Text | HyperFrames | `hyperframes/traviata/index.html` |
+| Musik | Python | `remotion/scripts/traviata-musik.py` |
+
+Fertiges Video: `remotion/out/traviata-2027.mp4`
+
+```bash
+npm run render:traviata-bg && npm run render:traviata
+```

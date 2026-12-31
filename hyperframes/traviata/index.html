@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="de" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Federo"; src: url("assets/federo.woff2") format("woff2"); font-display: block; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #a63c06; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Federo", serif; color: #fff3dc; }
+      .layer { position: absolute; inset: 0; }
+      #bild { display: block; width: 1080px; height: 1920px; }
+      .zeile { position: absolute; left: 0; width: 1080px; text-align: center; opacity: 0; }
+      #gruss { top: 232px; font-size: 108px; line-height: 1.08; }
+    </style>
+    <script>
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["traviata"] = new Promise((fertig) => { window.__traviataFertig = fertig; });
+    </script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1080" data-height="1920">
+      <canvas id="bild" class="clip layer" data-start="0" data-duration="10" data-track-index="0" width="1080" height="1920"></canvas>
+      <div id="texte" class="clip layer" data-start="0" data-duration="10" data-track-index="1">
+        <!-- ↓ Texte hier ändern (die Zahl 2027 tanzen die Paare) -->
+        <div id="gruss" class="zeile">Ein gesundes<br />und glückliches</div>
+      </div>
+    </div>
+    <script type="module">
+      // =====================================================================
+      // La Traviata 2027: die 10-Sekunden-Fassung des Ballsaals in Orange.
+      // Takt = 0.87 s, Takt 1 beginnt bei 0.45 s (gleich wie traviata-musik.py)
+      //   Takt 1      ein Paar allein, nah; die Kamera steigt sofort
+      //   Takt 2–3    alle strömen aufs Parkett, Rosette
+      //   Takt 5–6    Herz, schlägt im Takt
+      //   Takt 7–10   die Paare stehen als 2027   «Ein gesundes und glückliches»
+      //   Takt 9–10   Schlussakkorde, Blütenblätter regnen
+      // Alles ist eine reine Funktion der Zeit (zeichne(t)).
+      // =====================================================================
+      const D = 10, W = 1080, H = 1920, TAU = Math.PI * 2, TAKT = 0.87, T1 = 0.45;
+      const takt = (n, schlag = 0) => T1 + (n - 1) * TAKT + (schlag * TAKT) / 3;
+      let seed = 1867;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+      const smooth = (a, b, t) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+      const lerp = (a, b, x) => a + (b - a) * x;
+      const ebene = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c.getContext("2d", { willReadFrequently: true }); };
+      const aus = document.getElementById("bild").getContext("2d", { willReadFrequently: true });
+      await document.fonts.load('108px "Federo"');
+
+      // ---------- Parkett mit Intarsien (doppelte Auflösung) ----------
+      const boden = (() => {
+        const c = ebene(W * 2, H * 2); c.scale(2, 2); c.translate(W / 2, H / 2);
+        const g = c.createRadialGradient(0, 0, 0, 0, 0, 1080);
+        g.addColorStop(0, "#d9600f"); g.addColorStop(0.5, "#c14d09"); g.addColorStop(1, "#8a2d04");
+        c.fillStyle = g; c.fillRect(-W / 2, -H / 2, W, H);
+        const N = 48; // Strahlen, abwechselnd hell und dunkel, von Ring zu Ring versetzt
+        [[70, 170], [178, 300], [308, 462], [470, 660], [668, 890], [898, 1120]].forEach(([r1, r2], k) => {
+          for (let i = 0; i < N; i++) {
+            const a = ((i + (k % 2) * 0.5) / N) * TAU, b = a + TAU / N, m = (a + b) / 2;
+            c.fillStyle = i % 2 ? "rgba(255,170,80,0.10)" : "rgba(90,22,0,0.10)";
+            c.beginPath(); c.arc(0, 0, r2, a, b); c.arc(0, 0, r1, b, a, true); c.closePath(); c.fill();
+            c.fillStyle = "rgba(255,196,120,0.10)"; c.beginPath(); // Raute im Feld
+            const rm = (r1 + r2) / 2, h = (r2 - r1) * 0.36, w = (rm * TAU) / N * 0.3;
+            for (const [u, v] of [[-h, 0], [0, w], [h, 0], [0, -w]]) c.lineTo(Math.cos(m) * (rm + u) - Math.sin(m) * v, Math.sin(m) * (rm + u) + Math.cos(m) * v);
+            c.closePath(); c.fill();
+          }
+          c.strokeStyle = "rgba(255,200,130,0.28)"; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, r1 - 4, 0, TAU); c.stroke();
+        });
+        return c.canvas;
+      })();
+
+      // ---------- Kleider: Röcke von oben, mit Falten und Saum ----------
+      const S = 440, M = S / 2, R = 200;
+      const TOENE = [ // hell, Falte, Saum
+        ["#fff4df", "#f3c998", "#ffb45e"], ["#ffe0ae", "#f0a85a", "#fff0d2"], ["#ffcf7d", "#ee9a35", "#fff1cf"],
+        ["#ffbd74", "#ec8230", "#ffe3bb"], ["#ffd9c0", "#f3a07a", "#fff3e6"], ["#ffc53f", "#ee9310", "#fff0c4"]];
+      const rock = ([hell, falte, saum]) => {
+        const c = ebene(S, S); c.translate(M, M);
+        const N = 18, rand = (a) => R * (0.945 + 0.055 * Math.cos(a * N));
+        const kontur = (k) => { c.beginPath(); for (let i = 0; i <= 360; i++) { const a = (i / 360) * TAU, r = rand(a) * k; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); };
+        kontur(1); c.fillStyle = hell; c.fill(); c.save(); kontur(1); c.clip();
+        for (let i = 0; i < N; i++) { // geschwungene Falten
+          const a = ((i + 0.5) / N) * TAU, dreh = 0.62;
+          const p = (r, w) => { const q = a + w - dreh * (1 - r / R); return [Math.cos(q) * r, Math.sin(q) * r]; };
+          c.fillStyle = falte; c.globalAlpha = 0.85; c.beginPath(); c.moveTo(...p(34, 0));
+          for (let r = 34; r <= R + 10; r += 8) c.lineTo(...p(r, 0.075 * (r / R)));
+          for (let r = R + 10; r >= 34; r -= 8) c.lineTo(...p(r, -0.06 * (r / R)));
+          c.fill();
+          c.globalAlpha = 0.5; c.strokeStyle = "#fffaf0"; c.lineWidth = 3; c.beginPath();
+          for (let r = 60; r <= R; r += 8) c.lineTo(...p(r, 0.13 * (r / R))); c.stroke();
+        }
+        c.globalAlpha = 1; c.restore();
+        kontur(0.93); c.strokeStyle = saum; c.lineWidth = 9; c.stroke();
+        const g = c.createRadialGradient(0, 0, 20, 0, 0, R); // Taille tiefer
+        g.addColorStop(0, "rgba(140,50,0,0.45)"); g.addColorStop(0.35, "rgba(140,50,0,0.08)"); g.addColorStop(1, "rgba(140,50,0,0)");
+        c.fillStyle = g; kontur(1); c.fill();
+        return c.canvas;
+      };
+      const ROECKE = TOENE.map(rock);
+      const paarBild = (ton, haar) => { // Oberkörper der beiden, Arme in Tanzhaltung
+        const c = ebene(S, S); c.translate(M, M); c.lineCap = c.lineJoin = "round";
+        const haut = "#f3bd92", frack = "#4a1704";
+        const ell = (x, y, a, b, f, w = 0) => { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, a, b, w, 0, TAU); c.fill(); };
+        const arm = (f, w, ...p) => { c.strokeStyle = f; c.lineWidth = w; c.beginPath(); c.moveTo(p[0], p[1]); c.quadraticCurveTo(p[2], p[3], p[4], p[5]); c.stroke(); };
+        // Frackschösse, Schultern des Herrn (oben), Dame (Mitte)
+        c.fillStyle = frack; // zwei schmale, runde Frackschösse, die im Drehen nachwehen
+        for (const [x, w] of [[-13, 0.30], [13, 0.12]]) { c.save(); c.translate(x, -112); c.rotate(w); c.beginPath(); c.roundRect(-14, -78, 28, 84, 13); c.fill(); c.restore(); }
+        c.strokeStyle = "#6e2a10"; c.lineWidth = 3; c.beginPath(); c.moveTo(0, -122); c.lineTo(10, -178); c.stroke();
+        arm(frack, 25, -60, -100, -124, -92, -146, -36); arm(haut, 16, -46, 0, -112, 8, -142, -28); // geführte Hände
+        ell(-146, -31, 12, 12, haut);
+        ell(0, 4, 60, 29, haut); ell(0, 14, 50, 25, ton[1]); ell(0, 19, 44, 21, ton[0]); // Schultern und Mieder
+        ell(0, -104, 76, 34, frack); ell(0, -84, 20, 12, "#fff3dc"); ell(0, -78, 9, 6, "#ff8f3d");
+        arm(frack, 25, 62, -100, 92, -50, 44, 6); ell(37, 9, 13, 11, haut); arm(haut, 16, 50, 0, 88, -40, 62, -88);
+        ell(0, -102, 30, 32, "#7a3411"); ell(0, -108, 23, 22, "#93461a");
+        ell(0, 0, 29, 31, haar); ell(0, 17, 19, 17, haar); c.strokeStyle = "rgba(255,240,214,0.45)"; c.lineWidth = 3; c.beginPath(); c.arc(0, 17, 11, 0.4, 4.6); c.stroke();
+        for (let i = 0; i < 5; i++) ell(-22 + i * 11, -4 + Math.abs(i - 2) * 3, 5.5, 5.5, "#fff3dc"); // Blüten im Haar
+        return c.canvas;
+      };
+      const HAAR = ["#8a3a10", "#5c200a", "#c4701f"];
+      const PAARBILD = TOENE.map((t, i) => paarBild(t, HAAR[i % 3]));
+      const schatten = (() => { const c = ebene(S, S), g = c.createRadialGradient(M, M, R * 0.55, M, M, R * 1.08); g.addColorStop(0, "rgba(70,16,0,0.62)"); g.addColorStop(1, "rgba(70,16,0,0)"); c.fillStyle = g; c.fillRect(0, 0, S, S); return c.canvas; })();
+
+      // ---------- Aufstellungen (Mitte = 0/0) ----------
+      const N = 64;
+      const RINGE = [[1, 0], [6, 112], [12, 214], [18, 318], [27, 426]];
+      const ringe = RINGE.flatMap(([n, r], k) => Array.from({ length: n }, (_, i) => ({ r, k, a: (i / n) * TAU })));
+      const rosette = (i, t) => {
+        const { r, k, a } = ringe[i], q = t - takt(4), w = a + (k % 2 ? 1 : -1) * q * 0.42 * (1 - k * 0.08);
+        const blatt = 1 + 0.13 * smooth(takt(3), takt(4, 1), t) * Math.cos(6 * w + q * 0.9) * (k / 4); // Kreise werden zur Blüte
+        const x = Math.cos(w) * r * blatt, y = Math.sin(w) * r * blatt;
+        return [x, y];
+      };
+      const kurve = (d) => { const e = document.createElementNS("http://www.w3.org/2000/svg", "path"); e.setAttribute("d", d); return e; };
+      const verteile = (d, n, auf = 0, zu = 1) => { const e = kurve(d), l = e.getTotalLength(); return Array.from({ length: n }, (_, i) => { const p = e.getPointAtLength(l * lerp(auf, zu, n < 2 ? 0 : i / (n - 1))); return [p.x, p.y]; }); };
+      const HERZ = "M 0 -205 C 60 -390, 440 -400, 440 -90 C 440 150, 170 290, 0 430 C -170 290, -440 150, -440 -90 C -440 -400, -60 -390, 0 -205 Z";
+      const herzRing = (k, n, dy) => verteile(HERZ, n, 0, 1 - 1 / n).map(([x, y]) => [x * k, y * k + dy]);
+      const herz = [...herzRing(1, 34, 0), ...herzRing(0.70, 21, 0), ...herzRing(0.38, 8, 10), [0, 0]];
+      const ZWEI = [["M 22 150 A 158 146 0 1 1 316 222 L 18 440", 14, 0, 1], ["M 18 440 L 352 440", 4, 0.25, 1]];
+      const NULL = [["M 185 0 C 300 0, 350 100, 350 220 C 350 340, 300 440, 185 440 C 70 440, 20 340, 20 220 C 20 100, 70 0, 185 0 Z", 16, 0, 15 / 16]];
+      const SIEBEN = [["M 14 0 L 350 0", 5, 0, 1], ["M 350 0 L 130 440", 7, 1 / 7, 1]];
+      const zahl = [[ZWEI, 118, 580], [NULL, 592, 580], [ZWEI, 118, 1130], [SIEBEN, 592, 1130]]
+        .flatMap(([z, x, y]) => z.flatMap(([d, n, a, b]) => verteile(d, n, a, b)).map(([u, v]) => [u + x - W / 2, v + y - H / 2]));
+
+      // Wer geht wohin? Paarweise tauschen, bis die Wege kurz sind
+      const ordne = (von, nach) => {
+        const p = nach.map((_, i) => i), d = (i, j) => (von[i][0] - nach[j][0]) ** 2 + (von[i][1] - nach[j][1]) ** 2;
+        for (let r = 0; r < 40; r++) { let neu = false;
+          for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) if (d(i, p[j]) + d(j, p[i]) < d(i, p[i]) + d(j, p[j]) - 1e-6) { [p[i], p[j]] = [p[j], p[i]]; neu = true; }
+          if (!neu) break; }
+        return p.map((j) => nach[j]);
+      };
+      const hP = ordne(ringe.map((_, i) => rosette(i, takt(4, 2))), herz);
+      const zP = ordne(hP, zahl);
+      const PAARE = ringe.map(({ k, a }, i) => ({ k, a, ton: i === 0 ? 0 : [0, 5, 3, 0, 2][k] + (k === 3 && i % 2 ? 1 : 0), ph: i === 0 ? 0 : rnd() * TAU, v: rnd(), st: rnd() }));
+
+      const ort = (i, t) => {
+        const p = PAARE[i];
+        let [x, y] = rosette(i, t);
+        if (i > 0) { // Einzug: spiralförmig von aussen
+          const q = smooth(takt(1, 1) + p.v * 0.4 + (4 - p.k) * 0.08, takt(3, 0.5) + p.v * 0.35, t), r = lerp(1500, Math.hypot(x, y), q), w = Math.atan2(y, x) - (1 - q) * 1.9;
+          x = Math.cos(w) * r; y = Math.sin(w) * r;
+        }
+        const gehe = (ziel, a, b, bogen) => { // auf leicht gebogenem Weg
+          const q = smooth(a + p.st * 0.3, b + p.st * 0.3, t); if (q <= 0) return;
+          const dx = ziel[0] - x, dy = ziel[1] - y, s = Math.sin(q * Math.PI) * bogen;
+          x += dx * q - dy * s; y += dy * q + dx * s;
+        };
+        const schlag = 1 + 0.045 * puls(t) * smooth(takt(5), takt(5, 1), t);
+        gehe([hP[i][0] * schlag, hP[i][1] * schlag - 20], takt(4), takt(5), 0.16);
+        gehe(zP[i], takt(6), takt(7, 1.2), 0.14);
+        return [x, y];
+      };
+      const puls = (t) => { const q = (t - T1) / TAKT, f = q - Math.floor(q); return q < 0 || q > 8.99 ? (q > 8.99 ? Math.exp(-(q - 9) * 1.4) : 0) : Math.exp(-f * 4.2); };
+      // sanftes Wiegen: im ersten Schlag schneller drehen
+      const drehung = (t) => { const q = (t - T1) / TAKT; return Math.PI * (q + 0.09 * Math.sin(q * TAU)); };
+
+      // ---------- Blütenblätter zum Schluss ----------
+      const BLAETTER = Array.from({ length: 150 }, () => ({ x: rnd() * W, y: rnd() * H, t: takt(9) - 0.1 + rnd() * 1.1, s: 9 + rnd() * 15, p: rnd() * TAU, d: rnd() - 0.5, f: ["#fff0d6", "#ffd08a", "#ffb052", "#ff8f3d"][Math.floor(rnd() * 4)] }))
+        .filter(({ x, y }) => !(y > 210 && y < 500 && x > 130 && x < 950)); // Text bleibt frei
+
+      // =====================================================================
+      const zeichne = (t) => {
+        const c = aus;
+        const zoom = lerp(5.4, 1, smooth(takt(1, 1), takt(3, 1.5), t)) + 0.4 * (1 - smooth(0, takt(1, 2), t));
+        const dreh = -0.10 * (1 - smooth(0, takt(4), t));
+        const zahlDa = smooth(takt(6, 1), takt(7, 1), t);
+        c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1;
+        c.save(); c.translate(W / 2, H / 2); c.rotate(dreh * 0.6); c.scale(zoom * 1.06, zoom * 1.06);
+        c.drawImage(boden, -W / 2, -H / 2, W, H); c.restore();
+        // Kronleuchterlicht gleitet über das Parkett
+        c.save(); c.globalCompositeOperation = "lighter";
+        for (let i = 0; i < 7; i++) {
+          const a = i * 0.9 + t * 0.12, r = i ? 330 + (i % 3) * 170 : 0, x = W / 2 + Math.cos(a) * r * 0.9, y = H / 2 + Math.sin(a) * r * 1.3, g = c.createRadialGradient(x, y, 0, x, y, 360);
+          g.addColorStop(0, `rgba(255,150,50,${0.15 * (1 - 0.6 * zahlDa) + 0.03 * puls(t)})`); g.addColorStop(1, "rgba(255,150,50,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+        }
+        c.restore();
+        // ruhigerer Boden, wenn die Zahl steht
+        if (zahlDa > 0) { c.fillStyle = `rgba(150,48,2,${0.34 * zahlDa})`; c.fillRect(0, 0, W, H); }
+
+        c.save(); c.translate(W / 2, H / 2); c.rotate(dreh); c.scale(zoom, zoom);
+        const alle = PAARE.map((p, i) => ({ p, i, o: ort(i, t) })).filter(({ o }) => Math.abs(o[0]) * zoom < W / 2 + 90 * zoom && Math.abs(o[1]) * zoom < H / 2 + 90 * zoom);
+        const w0 = drehung(t), pu = puls(t);
+        for (const { o } of alle) { const r = lerp(53, 47, zahlDa); c.drawImage(schatten, o[0] - r + 9, o[1] - r + 13, r * 2, r * 2); }
+        for (const { p, i, o } of alle) {
+          const w = w0 * (p.k % 2 || i === 0 ? 1 : 1) + p.ph, r = lerp(47, 41, zahlDa) * (1 + 0.055 * pu * (i % 2 ? 1 : 0.6));
+          c.save(); c.translate(o[0], o[1]);
+          c.save(); c.rotate(w * 1.0 - 0.35 * Math.cos(w0 * 2)); c.scale(1 + 0.03 * Math.sin(w0 * 2 + p.ph), 1 - 0.03 * Math.sin(w0 * 2 + p.ph));
+          c.drawImage(ROECKE[p.ton], -r * 1.1, -r * 1.1, r * 2.2, r * 2.2); c.restore();
+          c.rotate(w); c.drawImage(PAARBILD[p.ton], -r * 1.1, -r * 1.1, r * 2.2, r * 2.2);
+          c.restore();
+        }
+        c.restore();
+
+        // Blütenblätter segeln herab
+        for (const b of BLAETTER) {
+          const q = t - b.t; if (q < 0) continue;
+          const f = Math.min(1, q / 1.9), hoch = (1 - f) * (1 - f), s = b.s * (1 + 2.2 * hoch), x = b.x + b.d * 150 * hoch + Math.sin(q * 2.4 + b.p) * 26 * (1 - f), y = b.y - 90 * hoch;
+          c.save(); c.globalAlpha = smooth(0, 0.35, q) * 0.95; c.translate(x, y); c.rotate(b.p + Math.min(q, 1.9) * b.d * 5); c.scale(1, lerp(0.35 + 0.5 * Math.abs(Math.sin(q * 3 + b.p)), 0.72, f));
+          c.fillStyle = "rgba(80,20,0,0.25)"; c.beginPath(); c.ellipse(4 + 30 * hoch, 6 + 40 * hoch, s, s * 0.62, 0, 0, TAU); c.fill();
+          c.fillStyle = b.f; c.beginPath(); c.moveTo(-s, 0); c.bezierCurveTo(-s * 0.5, -s * 0.95, s * 0.7, -s * 0.85, s, 0); c.bezierCurveTo(s * 0.7, s * 0.85, -s * 0.5, s * 0.95, -s, 0); c.fill(); c.restore();
+        }
+        // Rand abdunkeln
+        const g = c.createRadialGradient(W / 2, H / 2, 640, W / 2, H / 2, 1180);
+        g.addColorStop(0, "rgba(80,20,0,0)"); g.addColorStop(1, "rgba(80,20,0,0.5)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      };
+
+      // ---------- Zeitachse ----------
+      const tl = gsap.timeline({ paused: true });
+      const uhr = { _t: 0, get t() { return this._t; }, set t(v) { this._t = v; zeichne(v); } };
+      tl.to(uhr, { t: D, duration: D, ease: "none" }, 0);
+      tl.fromTo("#gruss", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, takt(6, 2));
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      zeichne(0);
+      tl.seek(0);
+      window.__traviataFertig();
+    </script>
+  </body>
+</html>
