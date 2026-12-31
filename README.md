@@ -456,3 +456,23 @@ npm run render:matterhorn-bg && npm run render:matterhorn
 
 Umgebung aus offenen Höhendaten (AWS Terrain Tiles / Mapzen, u. a. EU-DEM Copernicus und SRTM),
 der Gipfel ist nach seinen vier Graten nachgeformt. Schrift: Righteous (SIL OFL).
+
+## Video: Himmel voller Sterne 2027 (Schwarz und Gold, 10 Sekunden)
+
+Milchstrasse über Eiger, Mönch und Jungfrau: Die Sterne fliegen zusammen und bilden 2027, dann
+vergoldet das Feuerwerk die Berge. HAPPY NEW YEAR 2027, unterschrieben mit „Hemä“ (120 BPM).
+
+| Teil | Tool | Datei |
+|---|---|---|
+| Szene, Sterne, Feuerwerk, Text | HyperFrames | `hyperframes/sterne/index.html` |
+| Berge und drei Lichtbilder | Python | `hyperframes/sterne/berge.py` |
+| Hymne mit Gesangsstimme und Chor (eigene Komposition und Synthese, lizenzfrei) | Python | `remotion/scripts/sterne-hymne.py` |
+
+Fertiges Video: `remotion/out/sterne-2027.mp4`
+
+```bash
+npm run render:sterne-bg && npm run render:sterne
+```
+
+Berge aus offenen Höhendaten (AWS Terrain Tiles / Mapzen, u. a. EU-DEM Copernicus und SRTM),
+überhöht und mit Felsstruktur ergänzt. Schrift: Cinzel (SIL OFL).
