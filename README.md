@@ -333,13 +333,15 @@ Den Namen und die Zeilen der Einblendung änderst du oben in `index.html` (`<div
 das Ziel auf der Erde über `ZIEL` (Breiten-/Längengrad), Zeitpunkt des Hutziehens über `heb`
 und `lift` unten in der Zeitachse.
 
-## Video: Glückliches, friedliches und erfolgreiches 2027
+## Video: Glückliches, friedliches, erfolgreiches und gesundes 2027
 
-17 Sekunden Neujahrsgruss, ein einziges Bild ohne Schnitt: Winternacht am Bergsee, über dem
+20,5 Sekunden Neujahrsgruss, ein einziges Bild ohne Schnitt: Winternacht am Bergsee, über dem
 Wasser leuchtet «2026». Um Mitternacht läuten die Glocken und die 6 wird zur 7. Feuerwerk über
 den verschneiten Gipfeln („Glücklich“), Himmelslaternen steigen auf („Friedlich“), ein Weg aus
-Lichtern führt zwei Menschen auf den Gipfel („Erfolgreich“). Dann geht die Sonne auf und wird
-zur Null in 2027: „Ein glückliches, friedliches und erfolgreiches neues Jahr!“ Alles spiegelt
+Lichtern führt zwei Menschen auf den Gipfel („Erfolgreich“), im Morgenrot öffnen sich Seerosen
+auf dem See („Gesund“). Dann geht die Sonne auf und wird
+zur Null in 2027: „Ein glückliches, friedliches, erfolgreiches und
+gesundes neues Jahr!“, unterschrieben mit „Yvonne“. Alles spiegelt
 sich im See.
 
 | Teil | Tool | Datei |
@@ -356,5 +358,5 @@ npm run render:neujahr-bg && npm run render:neujahr
 
 Die Texte stehen oben in `index.html` (`<div id="texte">`), die Zeitpunkte in `T` und bei
 `rein(…)`, die Raketen in `RAKETEN` (gleiche Zeiten auch in `neujahr-sound.py`).
-Schrift: Jost (SIL Open Font License). Die Berge nur bei Änderungen neu rechnen:
+Schriften: Jost und Caveat (SIL Open Font License). Die Berge nur bei Änderungen neu rechnen:
 `cd hyperframes/neujahr && python3 berge.py` (braucht `numpy` und `pillow`).

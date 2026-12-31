@@ -6,6 +6,7 @@
     <script src="assets/gsap.min.js"></script>
     <style>
       @font-face { font-family: "Jost"; src: url("assets/jost.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+      @font-face { font-family: "Caveat"; src: url("assets/caveat.woff2") format("woff2"); font-weight: 400 700; font-display: block; }
       * { margin: 0; padding: 0; box-sizing: border-box; }
       html, body { width: 1080px; height: 1920px; overflow: hidden; background: #070b1f; }
       #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Jost", sans-serif; color: #fff; }
@@ -15,6 +16,7 @@
       .wunsch { top: 700px; font-size: 124px; font-weight: 500; line-height: 1.1; letter-spacing: -2px; text-shadow: 0 2px 40px rgba(7, 11, 31, 0.55); }
       #hook { top: 706px; font-size: 62px; font-weight: 400; line-height: 1.2; }
       #gruss { top: 1336px; font-size: 74px; font-weight: 500; line-height: 1.16; letter-spacing: -0.5px; color: #2b1430; }
+      #name { top: 1604px; font-family: "Caveat", cursive; font-size: 128px; font-weight: 600; line-height: 1; color: #2b1430; }
     </style>
     <script>
       window.__hf = window.__hf || {};
@@ -23,15 +25,17 @@
     </script>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="17" data-width="1080" data-height="1920">
-      <canvas id="bild" class="clip layer" data-start="0" data-duration="17" data-track-index="0" width="1080" height="1920"></canvas>
-      <div id="texte" class="clip layer" data-start="0" data-duration="17" data-track-index="1">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="20.5" data-width="1080" data-height="1920">
+      <canvas id="bild" class="clip layer" data-start="0" data-duration="20.5" data-track-index="0" width="1080" height="1920"></canvas>
+      <div id="texte" class="clip layer" data-start="0" data-duration="20.5" data-track-index="1">
         <!-- ↓ Texte hier ändern -->
         <div id="hook" class="zeile">Gleich ist Mitternacht …</div>
         <div id="w1" class="zeile wunsch">Glücklich</div>
         <div id="w2" class="zeile wunsch">Friedlich</div>
         <div id="w3" class="zeile wunsch">Erfolgreich</div>
-        <div id="gruss" class="zeile">Ein glückliches, friedliches<br />und erfolgreiches neues Jahr!</div>
+        <div id="w4" class="zeile wunsch">Gesund</div>
+        <div id="gruss" class="zeile">Ein glückliches, friedliches,<br />erfolgreiches und gesundes<br />neues Jahr!</div>
+        <div id="name" class="zeile">Yvonne</div>
       </div>
     </div>
     <script type="module">
@@ -42,13 +46,14 @@
       //   2.6 –  6.0 s  Feuerwerk                       «Glücklich»
       //   5.6 –  9.2 s  Himmelslaternen steigen auf     «Friedlich»
       //   9.0 – 12.2 s  Lichterweg bis zum Gipfel       «Erfolgreich»
-      //  11.9 – 13.9 s  die Sonne geht auf und wird zur 0 in 2027
-      //  13.7 – 17.0 s  Neujahrsgruss
+      //  11.8 – 14.5 s  Seerosen öffnen sich           «Gesund»
+      //  14.5 – 16.5 s  die Sonne geht auf und wird zur 0 in 2027
+      //  16.3 – 20.5 s  Neujahrsgruss, 17.5 s Unterschrift
       // Alles ist eine reine Funktion der Zeit (zeichne(t)), der See spiegelt
       // jeweils das fertige Bild darüber.
       // =====================================================================
-      const D = 17, W = 1080, H = 1920, UFER = 1240, TAU = Math.PI * 2;
-      const T = { mitternacht: 2.5, weg: 9.2, wegEnde: 11.4, sonne: 11.9, sonneDa: 13.9 };
+      const D = 20.5, W = 1080, H = 1920, UFER = 1240, TAU = Math.PI * 2;
+      const T = { mitternacht: 2.5, weg: 9.2, wegEnde: 11.4, sonne: 14.5, sonneDa: 16.5 };
 
       let seed = 2027;
       const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -67,7 +72,7 @@
       const lade = async (f) => { const i = new Image(); i.src = "assets/" + f; await i.decode(); return i; };
       const [bNacht, bDaemm, bSonne] = await Promise.all(
         ["berge-nacht.png", "berge-daemmerung.png", "berge-sonne.png"].map(lade));
-      await document.fonts.load('500 74px "Jost"');
+      await Promise.all([document.fonts.load('500 74px "Jost"'), document.fonts.load('600 128px "Caveat"')]);
 
       // ---------- weicher Lichtpunkt ----------
       const punktBild = (f) => {
@@ -83,8 +88,9 @@
         [0,    [6, 9, 30],     [16, 26, 66],    [44, 62, 118]],
         [8.8,  [6, 9, 30],     [18, 28, 70],    [52, 66, 122]],
         [11.4, [32, 38, 92],   [122, 84, 138],  [244, 150, 132]],
-        [13.4, [84, 124, 190], [246, 178, 150], [255, 218, 158]],
-        [17,   [96, 146, 208], [250, 194, 158], [255, 228, 172]],
+        [14.2, [44, 52, 112],  [150, 102, 146], [252, 168, 138]],
+        [16.0, [84, 124, 190], [246, 178, 150], [255, 218, 158]],
+        [20.5, [96, 146, 208], [250, 194, 158], [255, 228, 172]],
       ];
       const himmelFarben = (t) => {
         let i = 0;
@@ -107,7 +113,7 @@
         c.setLineDash([(b - a) * z.len, z.len * 2]); c.lineDashOffset = -a * z.len; c.stroke(z.p); c.restore();
       };
       const jahr = (c, t, dick, a) => {
-        const f = `rgba(255,${lerp(236, 250, smooth(11, 13, t)) | 0},${lerp(200, 238, smooth(11, 13, t)) | 0},${a})`;
+        const f = `rgba(255,${lerp(236, 250, smooth(13.6, 15.6, t)) | 0},${lerp(200, 238, smooth(13.6, 15.6, t)) | 0},${a})`;
         const m = T.mitternacht;
         linie(c, Z2, 86, 0, 1, f, dick);
         linie(c, Z2, 610, 0, 1, f, dick);
@@ -209,7 +215,7 @@
         return p;
       })();
       const lichterweg = (c, t) => {
-        const kopf = smooth(T.weg, T.wegEnde, t) * wegPunkte.length, tag = 1 - 0.75 * smooth(12.4, 13.6, t);
+        const kopf = smooth(T.weg, T.wegEnde, t) * wegPunkte.length, tag = 1 - 0.75 * smooth(15.0, 16.2, t);
         if (kopf <= 0) return;
         c.save(); c.globalCompositeOperation = "lighter";
         wegPunkte.forEach(([x, y], i) => {
@@ -285,9 +291,9 @@
       // ---------- weisse Vögel am Neujahrsmorgen ----------
       const VOEGEL = [[0, 0, 1], [-74, 38, 0.8], [-58, -46, 0.72], [-142, 8, 0.62], [-150, 82, 0.6]];
       const voegel = (c, t) => {
-        if (t < 12.5) return;
+        if (t < 15.1) return;
         VOEGEL.forEach(([dx, dy, k], i) => {
-          const q = t - 12.5, x = -60 + q * 265 + dx, y = 905 - q * 62 + dy + Math.sin(q * 2 + i) * 7;
+          const q = t - 15.1, x = -60 + q * 265 + dx, y = 905 - q * 62 + dy + Math.sin(q * 2 + i) * 7;
           const s = Math.sin(t * 11 + i * 1.7) * 0.8 + 0.15, g = 30 * k;
           c.fillStyle = "#fffaf3"; c.beginPath();
           c.moveTo(x + g * 0.75, y - g * 0.06); c.quadraticCurveTo(x + g * 0.2, y - g * 0.2, x + g * 0.1, y - g * 0.1);
@@ -296,12 +302,44 @@
         });
       };
 
+      // ---------- Seerosen: treiben als Knospen herein und öffnen sich ----------
+      const ROSEN = [ // x, y, Grösse, öffnet sich um
+        [118, 1596, 0.62, 12.0], [968, 1584, 0.60, 12.25], [905, 1722, 0.95, 12.45], [170, 1738, 1.0, 12.65], [735, 1846, 1.2, 12.9], [372, 1862, 1.25, 13.15]];
+      const seerosen = (c, t, hell) => ROSEN.forEach(([x0, y0, k, t0], i) => {
+        const da = smooth(t0 - 0.6, t0 - 0.1, t); if (da <= 0) return;
+        const auf = 1 - Math.pow(1 - clamp((t - t0) / 1.5), 3), x = x0 + Math.sin(t * 0.7 + i * 2) * 5, y = y0 + Math.sin(t * 1.3 + i) * 3;
+        c.save(); c.translate(x, y); c.scale(k, k); c.globalAlpha = da;
+        const blatt = (bx, by, r, w) => { // Schwimmblatt mit Kerbe
+          c.save(); c.translate(bx, by); c.scale(1, 0.34);
+          const g = c.createLinearGradient(0, -r, 0, r);
+          g.addColorStop(0, rgb(misch([62, 104, 92], [150, 178, 104], hell))); g.addColorStop(1, rgb(misch([24, 58, 62], [74, 122, 78], hell)));
+          c.fillStyle = g; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, w + 0.2, w + TAU - 0.2); c.closePath(); c.fill(); c.restore();
+        };
+        blatt(-70, 16, 74, 2.6); blatt(76, 20, 64, 0.5); blatt(6, 30, 84, 1.4);
+        c.save(); c.globalCompositeOperation = "lighter"; punkt(c, WARM, 0, -26, 150, 0.32 * auf * da * (1 - 0.5 * hell)); c.restore(); c.globalAlpha = da;
+        const kranz = (n, weit, len, br, hebt, f) => { // Blütenblätter, von aussen zur Mitte
+          for (let j = 0; j < n; j++) {
+            const m = n === 1 ? 0 : (j % 2 ? 1 : -1) * (1 - Math.floor(j / 2) / Math.floor(n / 2)); // aussen zuerst
+            c.save(); c.translate(m * 13 * auf, hebt); c.rotate(m * weit * (0.12 + 0.88 * auf));
+            const l = len * (0.72 + 0.28 * auf) * (1 - 0.1 * Math.abs(m)), g = c.createLinearGradient(0, 0, 0, -l);
+            g.addColorStop(0, rgb(misch([255, 236, 226], [255, 250, 240], hell))); g.addColorStop(1, rgb(f));
+            c.fillStyle = g; c.strokeStyle = "rgba(176,70,118,0.28)"; c.lineWidth = 1.4;
+            c.beginPath(); c.moveTo(0, 6); c.bezierCurveTo(-br, -l * 0.25, -br * 0.8, -l * 0.8, 0, -l); c.bezierCurveTo(br * 0.8, -l * 0.8, br, -l * 0.25, 0, 6); c.fill(); c.stroke(); c.restore();
+          }
+        };
+        kranz(9, 1.38, 80, 19, 14, [236, 128, 168]);
+        kranz(7, 0.98, 72, 18, 14, [246, 156, 188]);
+        c.fillStyle = "#ffc94f"; for (let j = -4; j <= 4; j++) { c.beginPath(); c.ellipse(j * 4.4 * auf, -20 - (16 - j * j) * 0.9 * auf, 3, 9, j * 0.12, 0, TAU); c.fill(); }
+        kranz(5, 1.12, 44, 16, 17, [252, 186, 206]);
+        c.restore();
+      });
+
       const glitzer = Array.from({ length: 260 }, () => ({ u: rnd() * 2 - 1, y: Math.pow(rnd(), 1.3), p: rnd() * TAU, f: 2 + rnd() * 4, b: 10 + rnd() * 34 }));
 
       // =====================================================================
       const zeichne = (t) => {
         const c = oben, [f1, f2, f3] = himmelFarben(t);
-        const nacht = 1 - smooth(9.4, 11.8, t), daemm = smooth(9.2, 11.6, t), tag = smooth(11.8, 13.5, t);
+        const nacht = 1 - smooth(9.4, 11.8, t), daemm = smooth(9.2, 11.6, t), tag = smooth(14.4, 16.1, t);
         const [bl, blF] = blitz(t);
 
         // Himmel und Sterne
@@ -312,7 +350,7 @@
         sonne(c, t);
 
         // Jahreszahl, während der Wünsche etwas zurückgenommen
-        const jz = smooth(0, 0.5, t + 0.25) * (1 - 0.35 * smooth(5.8, 6.6, t) + 0.35 * smooth(12.2, 13.4, t));
+        const jz = smooth(0, 0.5, t + 0.25) * (1 - 0.35 * smooth(5.8, 6.6, t) + 0.35 * smooth(14.8, 16.0, t));
         const puls = 1 + 0.5 * Math.exp(-Math.max(0, t - T.mitternacht - 0.3) * 3) * (t > T.mitternacht + 0.3 ? 1 : 0);
         jahr(c, t, 27, jz);
         feuerwerk(c, t);
@@ -329,7 +367,7 @@
         }
         lichterweg(c, t);
         gipfelpaar(c, t);
-        dorf(c, t, smooth(11.2, 13.5, t));
+        dorf(c, t, smooth(13.8, 16.1, t));
         laternen(c, t, false);
         voegel(c, t);
 
@@ -367,10 +405,11 @@
           }
           aus.restore();
           // heller Dunst als ruhiger Grund für den Gruss
-          const h = smooth(13.3, 14.2, t), d = aus.createLinearGradient(0, 1270, 0, 1760);
+          const h = smooth(15.9, 16.8, t), d = aus.createLinearGradient(0, 1270, 0, 1760);
           d.addColorStop(0, "rgba(255,232,206,0)"); d.addColorStop(0.22, `rgba(255,232,206,${0.82 * h})`); d.addColorStop(0.75, `rgba(255,232,206,${0.82 * h})`); d.addColorStop(1, "rgba(255,232,206,0)");
           aus.fillStyle = d; aus.fillRect(0, 1270, W, 490);
         }
+        seerosen(aus, t, tag);
         // Mitternacht: kurzer Lichtblitz
         const m = t - T.mitternacht - 0.1;
         if (m > 0 && m < 1) { aus.fillStyle = `rgba(255,240,205,${0.22 * Math.exp(-m * 6)})`; aus.fillRect(0, 0, W, H); }
@@ -389,7 +428,9 @@
       rein("#w1", 2.95, 5.55);
       rein("#w2", 6.1, 8.75);
       rein("#w3", 9.3, 11.75);
-      rein("#gruss", 13.75);
+      rein("#w4", 12.05, 14.3);
+      rein("#gruss", 16.35);
+      rein("#name", 17.5);
 
       window.__timelines = window.__timelines || {};
       window.__timelines["main"] = tl;
