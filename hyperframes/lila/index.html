@@ -13,7 +13,8 @@
       #bild { display: block; width: 1080px; height: 1920px; }
       .zeile { position: absolute; left: 0; width: 1080px; text-align: center; opacity: 0; }
       .wunsch { top: 700px; font-size: 124px; font-weight: 500; line-height: 1.1; letter-spacing: -2px; text-shadow: 0 2px 40px rgba(30, 8, 60, 0.6); }
-      #gruss { top: 1336px; font-size: 74px; font-weight: 500; line-height: 1.16; letter-spacing: -0.5px; color: #34104f; }
+      #name { top: 1610px; font-size: 72px; font-weight: 600; line-height: 1.1; letter-spacing: -0.5px; color: #5a1a9a; }
+      #gruss { top: 1322px; font-size: 74px; font-weight: 500; line-height: 1.16; letter-spacing: -0.5px; color: #34104f; }
     </style>
     <script>
       window.__hf = window.__hf || {};
@@ -31,16 +32,17 @@
         <div id="w3" class="zeile wunsch">Erfolgreich</div>
         <div id="w4" class="zeile wunsch">Gesund</div>
         <div id="gruss" class="zeile">Ein glückliches, friedliches,<br />erfolgreiches und gesundes<br />neues Jahr!</div>
+        <div id="name" class="zeile">Yvonne &amp; Roger</div>
       </div>
     </div>
     <script type="module">
       // =====================================================================
-      // Neujahr 2027 in Lila und Gold: der Bergsee in 10 Sekunden (144 BPM, 6 Takte).
+      // Neujahr 2027 in Lila, oben mit goldenem Schluss: der Bergsee in 10 Sekunden (144 BPM, 6 Takte).
       //   Takt 1    Feuerwerk über den Schneegipfeln          «Glücklich»
       //   Takt 2    Himmelslaternen steigen auf               «Friedlich»
       //   Takt 3    Lichterweg bis zum Gipfel, zwei jubeln     «Erfolgreich»
       //   Takt 4    Seerosen öffnen sich auf dem See          «Gesund»
-      //   Takt 5–6  die Sonne geht goldgelb auf und wird zur 0   Neujahrsgruss
+      //   Takt 5–6  die Sonne geht goldgelb auf und wird zur 0, unten bleibt es lila; Gruss, Yvonne & Roger
       // Die Szene kennt ihre eigene Zeit: ABLAUF übersetzt Videozeit in Szenenzeit.
       // Alles ist eine reine Funktion der Zeit (zeichne(t)), der See spiegelt
       // jeweils das fertige Bild darüber.
@@ -70,7 +72,7 @@
       const lade = async (f) => { const i = new Image(); i.src = "assets/" + f; await i.decode(); return i; };
       const berge = await Promise.all(
         ["berge-nacht.png", "berge-daemmerung.png", "berge-sonne.png"].map(lade));
-      const [bNacht, bDaemm, bSonne] = [lila(berge[0], "#8a5cd6", 0.85), lila(berge[1], "#b06ad8", 0.75), lila(berge[2], "#e8b45a", 0.4)];
+      const [bNacht, bDaemm, bSonne] = [lila(berge[0], "#8a5cd6", 0.85), lila(berge[1], "#b06ad8", 0.75), lila(berge[2], "#a678e0", 0.8)];
       await document.fonts.load('500 74px "Jost"');
 
       // ---------- weicher Lichtpunkt ----------
@@ -249,7 +251,7 @@
         HAEUSER.push({ x, b: 26 + rnd() * 14, h: 13 + rnd() * 9, y: UFER - 3 - rnd() * 9, an: rnd() < 0.55 ? 0 : 2.55 + rnd() * 0.8, p: rnd() });
       }
       const dorf = (c, t, hell) => {
-        const wand = rgb(misch([24, 12, 48], [112, 66, 84], hell)), dach = rgb(misch([150, 124, 206], [255, 236, 200], hell));
+        const wand = rgb(misch([24, 12, 48], [92, 60, 122], hell)), dach = rgb(misch([150, 124, 206], [244, 222, 248], hell));
         const haus = (x, y, b, h) => {
           c.fillStyle = wand; c.fillRect(x, y - h, b, h + 6);
           c.fillStyle = dach; c.beginPath(); c.moveTo(x - 4, y - h + 1); c.lineTo(x + b / 2, y - h - b * 0.36); c.lineTo(x + b + 4, y - h + 1); c.closePath(); c.fill();
@@ -390,11 +392,15 @@
           aus.save(); aus.translate(0, UFER + y + ZH); aus.scale(1, -1);
           aus.drawImage(oben.canvas, 0, sy, W, ZH * ST, wx - 14, 0, W + 28, ZH + 0.6); aus.restore();
         }
-        const see = aus.createLinearGradient(0, UFER, 0, H), tief = misch([18, 6, 44], [214, 158, 96], tag * 0.9 + daemm * 0.1);
+        const rein0 = smooth(11.5, 12.0, t);
+        if (rein0 > 0) { // der Himmel wird golden, der See bleibt lila
+          aus.save(); aus.globalCompositeOperation = "color"; aus.globalAlpha = 0.9 * rein0; aus.fillStyle = "#a064e6"; aus.fillRect(0, UFER, W, H - UFER); aus.restore();
+        }
+        const see = aus.createLinearGradient(0, UFER, 0, H), tief = misch([18, 6, 44], [150, 96, 210], tag * 0.9 + daemm * 0.1);
         see.addColorStop(0, rgb(tief, lerp(0.30, 0.12, tag))); see.addColorStop(1, rgb(tief, lerp(0.58, 0.30, tag)));
         aus.fillStyle = see; aus.fillRect(0, UFER, W, H - UFER);
         // Uferlinie
-        aus.fillStyle = rgb(misch([18, 8, 40], [110, 64, 70], tag), 0.75); aus.fillRect(0, UFER - 1, W, 3);
+        aus.fillStyle = rgb(misch([18, 8, 40], [84, 50, 112], tag), 0.75); aus.fillRect(0, UFER - 1, W, 3);
 
         // Sonnenstrasse auf dem Wasser
         if (tag > 0) {
@@ -407,11 +413,11 @@
           }
           aus.restore();
           // heller Dunst als ruhiger Grund für den Gruss
-          const h = smooth(12.6, 13.4, t), d = aus.createLinearGradient(0, 1270, 0, 1760);
-          d.addColorStop(0, "rgba(255,240,192,0)"); d.addColorStop(0.22, `rgba(255,240,192,${0.82 * h})`); d.addColorStop(0.75, `rgba(255,240,192,${0.82 * h})`); d.addColorStop(1, "rgba(255,240,192,0)");
-          aus.fillStyle = d; aus.fillRect(0, 1270, W, 490);
+          const h = smooth(12.6, 13.4, t), d = aus.createLinearGradient(0, 1270, 0, 1800);
+          d.addColorStop(0, "rgba(238,218,255,0)"); d.addColorStop(0.22, `rgba(238,218,255,${0.82 * h})`); d.addColorStop(0.75, `rgba(238,218,255,${0.82 * h})`); d.addColorStop(1, "rgba(238,218,255,0)");
+          aus.fillStyle = d; aus.fillRect(0, 1270, W, 530);
         }
-        seerosen(aus, 12 + (echt - 4.95) * 1.25, tag);
+        seerosen(aus, 12 + (echt - 4.95) * 1.25, tag * 0.3);
         // Mitternacht: kurzer Lichtblitz
         const m = t - T.mitternacht - 0.1;
         if (m > 0 && m < 1) { aus.fillStyle = `rgba(255,240,205,${0.22 * Math.exp(-m * 6)})`; aus.fillRect(0, 0, W, H); }
@@ -431,6 +437,7 @@
       rein("#w3", 3.33, 4.72);
       rein("#w4", 5.0, 6.35);
       rein("#gruss", 6.75);
+      rein("#name", 7.5); // Schlag 18
 
       window.__timelines = window.__timelines || {};
       window.__timelines["main"] = tl;
