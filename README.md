@@ -439,13 +439,14 @@ npm run render:lila-bg && npm run render:lila
 ## Video: Happy New Year am Matterhorn (Dunkelblau, Blau, Violett, 10 Sekunden)
 
 Mondnacht am Matterhorn: Die Kamera fährt vom Gipfel zurück, beim Drop explodiert das Feuerwerk
-und beleuchtet den Berg, HAPPY – NEW – YEAR knallen im Takt herein (168 BPM).
+und beleuchtet den Berg, HAPPY – NEW – YEAR knallen im Takt herein (168 BPM),
+am Schluss folgen 2027 und „Roger“.
 
 | Teil | Tool | Datei |
 |---|---|---|
 | Szene, Feuerwerk, Dorf, Text | HyperFrames | `hyperframes/matterhorn/index.html` |
 | Matterhorn und drei Lichtbilder | Python | `hyperframes/matterhorn/berg.py` |
-| Happy Hardcore (eigene Komposition und Synthese, lizenzfrei) | Python | `remotion/scripts/matterhorn-rave.py` |
+| Hardrock (eigene Komposition und Synthese, lizenzfrei) | Python | `remotion/scripts/matterhorn-rock.py` |
 
 Fertiges Video: `remotion/out/matterhorn-2027.mp4`
 
