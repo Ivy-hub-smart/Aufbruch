@@ -422,7 +422,7 @@ aus der Musikbibliothek wählen. Schrift: Titan One (SIL OFL).
 Kurzfassung des Bergsee-Videos in Lila. Am Schluss wird der Himmel goldgelb, See, Dorf und Berge bleiben lila: Feuerwerk („Glücklich“),
 Himmelslaternen („Friedlich“), Lichterweg auf den Gipfel („Erfolgreich“), Seerosen („Gesund“), die
 Sonne wird zur Null in 2027 („Ein glückliches, friedliches, erfolgreiches und gesundes neues Jahr!“,
-unterschrieben mit „Yvonne & Roger“).
+unterschrieben mit „Yvonne“).
 Ein Takt pro Bild (144 BPM).
 
 | Teil | Tool | Datei |
