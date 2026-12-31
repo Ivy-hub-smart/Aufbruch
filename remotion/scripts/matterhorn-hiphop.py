@@ -1,11 +1,11 @@
-"""Hip-Hop-Beat im Westküsten-Stil um 2000 zum Matterhorn-Video (eigene Komposition, lizenzfrei).
+"""Wilder Hip-Hop-Beat im New Yorker Stil um 2000 zum Matterhorn-Video (eigene Komposition, lizenzfrei).
 
 python3 matterhorn-hiphop.py public/matterhorn-hiphop.wav
 
-84 BPM = halbes Tempo von index.html (168), 14 Schläge = 10 s, f-Moll. Schlag hier = 2 Schläge dort:
-  0–4    Streicher und Klavier mit Vinylknistern, Snare-Auftakt
-  4–12   Beat: tiefer 808-Bass, trockene Snare, geshuffelte Hi-Hats; HAPPY 4, NEW 5, YEAR 6
-  8      Pfeif-Synth dazu; 2027 auf 11, Roger auf 12 (kurzer Break)
+84 BPM mit Percussion im Doppeltempo, 14 Schläge = 10 s, d-Moll/phrygisch. Schlag hier = 2 Schläge in index.html:
+  0–4    Trommeln allein, Gruppenrufe, Sirene und Wirbel
+  4–12   Beat: stotternder Bass, Bläserstösse, Trommeln; HAPPY 4, NEW 5, YEAR 6
+  8      zweite Hälfte dichter, mit Zupfmotiv; 2027 auf 11, Roger auf 12 (Stopp und Antwort)
   13     Schlussschlag
 """
 import sys
@@ -119,11 +119,33 @@ def streicher(m, d):  # kurz gestrichenes Ensemble
     return band(s, 90, 5000)
 
 
-def pfeif(m, d, von):  # Pfeif-Synth mit Gleiten von Ton zu Ton
+def trommel(f, d=0.34, fell=1.0):  # Handtrommel
     t = zeit(d)
-    f = hz(m) * 2 ** ((von - m) / 12 * np.exp(-t * 20)) * (1 + 0.006 * np.sin(2 * np.pi * 5.5 * t) * np.clip(t / 0.2 - 0.3, 0, 1))
+    return np.sin(2 * np.pi * (f * t + 1.6 * (1 - np.exp(-t * 40)))) * np.exp(-t * 11) + fell * 0.35 * band(rausch(d), 500, 4500) * np.exp(-t * 90)
+
+
+def holz(f):  # Holzblock
+    t = zeit(0.08)
+    return (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * f * 1.51 * t)) * np.exp(-t * 60)
+
+
+def rassel(d=0.07):
+    t = zeit(d)
+    return band(rausch(d), 5000, 12000) * np.sin(np.pi * t / d) ** 2
+
+
+def stoss(m, d):  # Bläserstoss mit Anriss von unten
+    t = zeit(d + 0.05)
+    f = hz(m) * 2 ** (-1.6 / 12 * np.exp(-t * 38))
     ph = 2 * np.pi * np.cumsum(f) / SR
-    return (np.sin(ph) + 0.22 * np.sin(2 * ph) + 0.12 * np.sin(3 * ph)) * np.minimum(1, t / 0.012) * np.clip((d - t) / 0.03, 0, 1)
+    hell = 0.35 + 0.65 * np.exp(-t * 7)
+    s = sum(np.sin(ph * k) / k**0.75 * hell ** (k / 3) for k in range(1, 15))
+    return np.tanh(0.8 * s) * np.minimum(1, t / 0.008) * np.clip((d + 0.05 - t) / 0.05, 0, 1)
+
+
+def zupf(m):  # dunkles, trockenes Zupfmotiv
+    t = zeit(0.24)
+    return sum(np.sin(2 * np.pi * hz(m) * k * t) * np.sin(np.pi * k * 0.22) / k * np.exp(-t * (8 + 4 * k)) for k in range(1, 14)) * np.minimum(1, t / 0.002)
 
 
 def scratch(d, auf):
@@ -133,74 +155,82 @@ def scratch(d, auf):
     return (np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.25 + band(rausch(d)[: len(t)], 700, 4500)) * x
 
 
-SW = 0.045   # Shuffle: jede zweite Sechzehntel kommt etwas später
+SW = 0.02   # Shuffle: jede zweite Sechzehntel kommt etwas später
 sw = lambda q: q + (SW if round(q * 4) % 2 else 0)
 
-# Vinylknistern
-kn = np.where(rng.random(n) > 0.9994, rng.standard_normal(n), 0)
-add(band(np.convolve(kn, np.exp(-np.arange(60) / 9))[:n], 900, 8000), 0, 0.10, 0.1, 0)
-add(band(rng.standard_normal(n), 2500, 9000), 0, 0.004, 0, 0)
-
-# Streicher-Riff (eigenes Motiv): (Schlag im Takt, Töne, Dauer)
-FM, DB, C7, BM = (53, 60, 65, 68), (49, 61, 65, 68), (48, 58, 64, 67), (46, 61, 65, 70)
-R1 = [(0, FM, .55), (0.75, FM, .2), (1.5, (56, 63, 68, 72), .4), (2, DB, .55), (2.75, DB, .2), (3.25, C7, .2), (3.5, C7, .4)]
-R2 = [(0, FM, .55), (0.75, FM, .2), (1.5, (56, 63, 68, 72), .4), (2, BM, .55), (2.75, BM, .2), (3, C7, .4), (3.5, C7, .4)]
-for st, riff, g in ((0, R1, 0.21), (4, R1, 0.21), (8, R2, 0.20)):
-    for q, akk, d in riff:
-        for m in akk:
-            add(streicher(m, d * S), st + sw(q), g, (m - 60) / 16, 0.35)
-
-for st, akk, d in ((0, FM, 2), (2, DB, 1.3), (3.3, C7, .7)):
-    for m in akk:
-        add(saege(m, d * S * 0.97, 1300, 7, 0.009, 0.06, 0.1), st, 0.12, (m - 60) / 12, 0.4)
-
-# Klavier: tiefe Oktaven und eine kleine Antwort in der Höhe
+# ---------- Trommeln: durchgehend, das Herz des Beats ----------
+# (Schlag im Takt, Tonhöhe, Stärke, Seite), Raster aus Sechzehnteln und Zweiunddreissigsteln
+MUSTER = [(0, 98, 1, -.3), (.375, 147, .6, .4), (.5, 131, .8, .3), (.75, 98, .7, -.3), (1.25, 147, .7, .4), (1.375, 147, .5, .4), (1.5, 110, .9, -.1), (1.875, 131, .5, .3),
+          (2, 98, .9, -.3), (2.25, 147, .6, .4), (2.5, 131, .8, .3), (2.625, 131, .5, .3), (2.75, 110, .9, -.1), (3.25, 147, .7, .4), (3.5, 131, .8, .3), (3.625, 110, .7, -.1), (3.75, 98, .9, -.3)]
 for st in (0, 4, 8):
-    for q, m in ((0, 41), (2, 37 if st < 8 else 46), (3.5, 36)):
-        add(klavier(m, 0.9), st + q, 0.36, -0.2, 0.25); add(klavier(m + 12, 0.8), st + q, 0.32, -0.2, 0.25)
-    for q, m in ((1, 80), (1.25, 79), (1.75, 77), (3, 76), (3.25, 77)) if st != 8 else ((1, 84), (1.25, 82), (1.75, 80), (3, 79), (3.25, 76)):
-        add(klavier(m, 0.35), st + sw(q), 0.42, 0.3, 0.45)
+    for q, f, g, pan in MUSTER:
+        add(trommel(f * 1.15), st + sw(q), (0.52 if st == 0 else 0.30) * g, pan, 0.30)
+        add(trommel(f * 2.3, 0.14), st + sw(q), 0.26 * g, pan, 0.25)
+    for q in np.arange(0, 4, 0.125):
+        add(rassel(), st + q, 0.13 if q % 0.25 == 0 else 0.07, 0.55, 0.08)
+    for q, f in ((.25, 820), (.75, 820), (1.125, 1090), (1.75, 820), (2.375, 1090), (2.75, 820), (3.125, 1090), (3.375, 820)):
+        add(holz(f), st + q, 0.20, -0.6, 0.25)
 
-# Bass und Schlagzeug ab Schlag 4
-for st, rest in ((4, 37), (8, 34)):
-    for q, m, d, von in ((0, 29, .7, None), (0.75, 29, .5, None), (1.75, 32, .25, 29), (2, rest, .7, None), (2.75, rest, .3, None), (3.25, 36, .7, rest)):
-        add(bass808(m, d * S, von), st + sw(q), 0.27, 0, 0.02)
-        add(dumpf(), st + sw(q), 0.46 if q in (0, 2, 2.75) else 0.32, 0, 0.03)
+# ---------- Beat ab Schlag 4 ----------
+KICK = (0, .375, .75, 1.5, 2, 2.375, 2.75, 3.625)
+BASS = [(0, 38, .30), (.375, 38, .14), (.75, 38, .22), (1.25, 39, .20), (1.5, 38, .40), (2, 38, .30), (2.375, 38, .14), (2.75, 41, .22), (3.125, 39, .30), (3.625, 36, .30)]
+for st in (4, 8):
+    for q in KICK:
+        add(dumpf(), st + q, 0.42 if q in (0, 1.5, 2) else 0.30, 0, 0.03)
     for q in (1, 3):
-        add(snare(), st + q, 0.62, 0.03, 0.22); add(clap(), st + q, 0.30, -0.05, 0.25)
-    add(snare(), st + sw(3.75), 0.16, 0.1, 0.2)
+        add(snare(), st + q, 0.62, 0.03, 0.18); add(clap(), st + q, 0.42, -0.05, 0.25)
+    for q, m, d in BASS:                                  # stotternder Bass, tief und mit Knurren darüber
+        add(bass808(m - 12, d * S), st + q, 0.15, 0, 0.02)
+        x = saege(m, d * S, 700, 3, 0.006, 0.004, 0.02)
+        add(np.tanh(2.5 * x), st + q, 0.21, 0, 0.05)
+        add(np.tanh(2 * saege(m + 12, d * S, 1500, 3, 0.008, 0.004, 0.02)), st + q, 0.16, 0, 0.1)
     for q in np.arange(0, 4, 0.25):
-        offen = q in (1.5, 3.5)
-        add(hat(0.14 if offen else 0.045), st + sw(q), 0.17 if q % 0.5 == 0 else 0.10, 0.35, 0.05)
-    for q in (2.25, 2.333, 2.417):                    # kleiner Hi-Hat-Wirbel
-        add(hat(0.03), st + q, 0.10, -0.35, 0.05)
-for q in (1, 2, 3):                                   # Einleitung: nur Fingerschnippen und Hi-Hat
-    add(clap(), q, 0.20, 0.2, 0.4)
-for q in np.arange(0.5, 3.5, 0.5):
-    add(hat(0.04), q, 0.09, 0.35)
-for i, q in enumerate((3.25, 3.5, 3.625, 3.75, 3.875)):
-    add(snare(), q, 0.24 + 0.07 * i, 0.05, 0.2)
-add(scratch(0.16, True), 3.0, 0.20, -0.4, 0.2); add(scratch(0.12, False), 3.25, 0.18, -0.4, 0.2)
-add(scratch(0.14, True), 7.5, 0.16, 0.4, 0.2); add(scratch(0.14, False), 7.75, 0.16, 0.4, 0.2)
+        add(hat(0.04), st + q, 0.13, 0.3, 0.04)
 
-# Pfeif-Synth, eigene Melodie
-letzt = 84
-for q, m, d in ((8, 84, .7), (8.75, 87, .25), (9, 89, .9), (10, 85, .5), (10.5, 84, .25), (10.75, 82, .25), (11, 79, .5), (11.5, 80, .45), (12, 77, .9)):
-    add(pfeif(m, d * S, letzt), sw(q), 0.19, 0.15, 0.5); letzt = m
+# Bläserstösse: kurz, hart, mit Lücken; zweite Hälfte antwortet sich selbst
+ST1 = [(0, 0, .16), (.75, 0, .10), (2.5, 1, .12), (2.75, 0, .22)]
+ST2 = [(0, 0, .16), (.75, 0, .10), (1.25, 1, .10), (2, 0, .12), (2.25, 3, .12), (2.5, 1, .12), (2.75, 0, .22), (3.5, 1, .10), (3.75, 0, .10)]
+for st, muster in ((4, ST1), (8, ST2)):
+    for q, h, d in muster:
+        for m, pan in ((50, -.5), (57, .5), (62, -.2), (65, .3)):
+            add(stoss(m + h, d * S), st + q, 0.17, pan, 0.3)
 
-# Break bei «Roger», dann Schlussschlag
-add(bass808(29, 0.8 * S), 12, 0.30); add(dumpf(), 12, 0.5)
-for m in FM:
-    add(streicher(m, 0.45 * S), 12, 0.21, (m - 60) / 16, 0.4)
-for i, q in enumerate((12.5, 12.625, 12.75, 12.875)):
-    add(snare(), q, 0.34 + 0.06 * i, 0.05, 0.2)
-add(dumpf(), 13, 0.6); add(snare(), 13, 0.6, 0, 0.5); add(bass808(29, 0.62), 13, 0.32)
-for m in FM + (72, 77):
-    add(streicher(m, 0.30), 13, 0.20, (m - 62) / 16, 0.6); add(klavier(m + 12, 0.5), 13, 0.14, (m - 62) / 16, 0.6)
+# Zupfmotiv in der zweiten Hälfte (eigenes Motiv)
+for r in range(2):
+    for i, m in enumerate((74, 75, 74, 70, 69, 70, 74, 77)):
+        q = 8 + r * 2 + i * 0.25
+        if q < 12:
+            add(zupf(m), q, 0.52, 0.5 if i % 2 else -0.5, 0.3); add(zupf(m - 12), q, 0.32, 0, 0.2)
 
-for q, g in ((3.5, .34), (5.5, .30), (7.5, .34), (9.5, .30), (11.5, .36), (13, .42)):   # Gruppenrufe
-    add(hey(), q, g, 0, 0.3)
-for q, g in ((4, .15), (8, .12), (13, .18)):
+# ---------- Einleitung: Rufe, Sirene, Wirbel ----------
+t = zeit(4 * S * 0.97)
+x = t / t[-1]
+f = 420 + 420 * x + 130 * np.sin(2 * np.pi * (1.4 * t + 1.4 * x**2 * t[-1] / 2))
+ph = 2 * np.pi * np.cumsum(f) / SR
+add((np.sin(ph) + 0.4 * np.sin(2 * ph) + 0.25 * np.sin(3 * ph)) * x**1.3, 0, 0.08, 0.2, 0.5)
+add(band(rng.standard_normal(len(t)), 1200, 10000) * x**3, 0, 0.13, 0, 0.3)
+for q in (1, 2, 3):
+    add(clap(), q, 0.34, 0, 0.35)
+add(dumpf(), 0, 0.5); add(dumpf(), 2, 0.5)
+for i, q in enumerate(np.concatenate([np.arange(3, 3.5, 0.125), np.arange(3.5, 3.95, 0.0625)])):
+    add(snare(), q, 0.12 + 0.032 * i, 0.1 * (-1) ** i, 0.2)
+add(scratch(0.12, True), 7.75, 0.18, 0.4, 0.2); add(scratch(0.10, False), 7.88, 0.18, 0.4, 0.2)
+
+for q, g in ((.5, .40), (1.5, .40), (2.5, .42), (3.5, .46), (4.5, .32), (5.5, .36), (6.5, .32), (7.5, .40), (8.5, .32), (9.5, .36), (10.5, .32), (11.25, .32), (11.5, .40), (12.5, .50), (12.75, .50), (13, .46)):
+    add(hey(), q, g, 0.35 if q % 1 else 0, 0.3)
+
+# ---------- Stopp bei «Roger», dann Schlussschlag ----------
+def schlag(q, g):
+    add(dumpf(), q, 0.55 * g); add(snare(), q, 0.55 * g, 0, 0.4); add(bass808(26, 0.5), q, 0.18 * g)
+    for m, pan in ((50, -.5), (57, .5), (62, -.2), (65, .3), (74, 0)):
+        add(stoss(m, 0.13), q, 0.19 * g, pan, 0.5)
+
+
+schlag(12, 1.0); schlag(12.25, 0.8)
+for q, f in ((12.5, 170), (12.625, 150), (12.75, 130), (12.875, 113)):
+    add(trommel(f), q, 0.5, 0, 0.3); add(trommel(f * 2, 0.14), q, 0.25, 0, 0.3)
+schlag(13, 1.2)
+for q, g in ((4, .16), (8, .13), (13, .20)):
     t = zeit(1.4)
     add(band(rausch(1.4), 4000, 12000) * np.exp(-t * 3.2), q, g, 0.3, 0.3)
 for q, x, k in ((0.12, 800, 1), (2, 850, .9), (4, 540, 1.7), (8, 170, 1), (13, 540, 1.7)):   # Feuerwerk
