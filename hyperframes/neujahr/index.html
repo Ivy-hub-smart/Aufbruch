@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="de" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Jost"; src: url("assets/jost.woff2") format("woff2"); font-weight: 100 900; font-display: block; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #070b1f; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Jost", sans-serif; color: #fff; }
+      .layer { position: absolute; inset: 0; }
+      #bild { display: block; width: 1080px; height: 1920px; }
+      .zeile { position: absolute; left: 0; width: 1080px; text-align: center; opacity: 0; }
+      .wunsch { top: 700px; font-size: 124px; font-weight: 500; line-height: 1.1; letter-spacing: -2px; text-shadow: 0 2px 40px rgba(7, 11, 31, 0.55); }
+      #hook { top: 706px; font-size: 62px; font-weight: 400; line-height: 1.2; }
+      #gruss { top: 1336px; font-size: 74px; font-weight: 500; line-height: 1.16; letter-spacing: -0.5px; color: #2b1430; }
+      #absender { top: 1636px; font-size: 40px; font-weight: 500; color: #2b1430; }
+    </style>
+    <script>
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["neujahr"] = new Promise((fertig) => { window.__neujahrFertig = fertig; });
+    </script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="17" data-width="1080" data-height="1920">
+      <canvas id="bild" class="clip layer" data-start="0" data-duration="17" data-track-index="0" width="1080" height="1920"></canvas>
+      <div id="texte" class="clip layer" data-start="0" data-duration="17" data-track-index="1">
+        <!-- ↓ Texte hier ändern -->
+        <div id="hook" class="zeile">Gleich ist Mitternacht …</div>
+        <div id="w1" class="zeile wunsch">Glücklich</div>
+        <div id="w2" class="zeile wunsch">Friedlich</div>
+        <div id="w3" class="zeile wunsch">Erfolgreich</div>
+        <div id="gruss" class="zeile">Ein glückliches, friedliches<br />und erfolgreiches neues Jahr!</div>
+        <div id="absender" class="zeile">@aufbruchsvision</div>
+      </div>
+    </div>
+    <script type="module">
+      // =====================================================================
+      // Neujahr 2027: eine Nacht am Bergsee, ein Bild ohne Schnitt.
+      //   0.0 –  2.5 s  Winternacht, «2026» leuchtet über dem See
+      //   2.5 s         Mitternacht: die 6 wird zur 7
+      //   2.6 –  6.0 s  Feuerwerk                       «Glücklich»
+      //   5.6 –  9.2 s  Himmelslaternen steigen auf     «Friedlich»
+      //   9.0 – 12.2 s  Lichterweg bis zum Gipfel       «Erfolgreich»
+      //  11.9 – 13.9 s  die Sonne geht auf und wird zur 0 in 2027
+      //  13.7 – 17.0 s  Neujahrsgruss
+      // Alles ist eine reine Funktion der Zeit (zeichne(t)), der See spiegelt
+      // jeweils das fertige Bild darüber.
+      // =====================================================================
+      const D = 17, W = 1080, H = 1920, UFER = 1240, TAU = Math.PI * 2;
+      const T = { mitternacht: 2.5, weg: 9.2, wegEnde: 11.4, sonne: 11.9, sonneDa: 13.9 };
+
+      let seed = 2027;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+      const smooth = (a, b, t) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+      const lerp = (a, b, x) => a + (b - a) * x;
+      const misch = (a, b, x) => a.map((v, i) => lerp(v, b[i], x));
+      const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+
+      const ebene = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c.getContext("2d", { willReadFrequently: true }); };
+      const aus = document.getElementById("bild").getContext("2d", { willReadFrequently: true });
+      const oben = ebene(W, UFER);         // Himmel, Berge, Dorf, Lichter
+      const licht = ebene(W, UFER);        // nur Leuchtendes, für den Schein
+      const klein = ebene(W / 4, UFER / 4);
+
+      const lade = async (f) => { const i = new Image(); i.src = "assets/" + f; await i.decode(); return i; };
+      const [bNacht, bDaemm, bSonne] = await Promise.all(
+        ["berge-nacht.png", "berge-daemmerung.png", "berge-sonne.png"].map(lade));
+      await document.fonts.load('500 74px "Jost"');
+
+      // ---------- weicher Lichtpunkt ----------
+      const punktBild = (f) => {
+        const c = ebene(64, 64), g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+        g.addColorStop(0, rgb(f, 1)); g.addColorStop(0.25, rgb(f, 0.45)); g.addColorStop(1, rgb(f, 0));
+        c.fillStyle = g; c.fillRect(0, 0, 64, 64); return c.canvas;
+      };
+      const WARM = punktBild([255, 178, 84]), WEISS = punktBild([255, 244, 220]);
+      const punkt = (c, bild, x, y, r, a) => { if (a <= 0.003) return; c.globalAlpha = clamp(a); c.drawImage(bild, x - r, y - r, r * 2, r * 2); c.globalAlpha = 1; };
+
+      // ---------- Himmel ----------
+      const HIMMEL = [ // oben, Mitte, Horizont
+        [0,    [6, 9, 30],     [16, 26, 66],    [44, 62, 118]],
+        [8.8,  [6, 9, 30],     [18, 28, 70],    [52, 66, 122]],
+        [11.4, [32, 38, 92],   [122, 84, 138],  [244, 150, 132]],
+        [13.4, [84, 124, 190], [246, 178, 150], [255, 218, 158]],
+        [17,   [96, 146, 208], [250, 194, 158], [255, 228, 172]],
+      ];
+      const himmelFarben = (t) => {
+        let i = 0;
+        while (i < HIMMEL.length - 2 && t > HIMMEL[i + 1][0]) i++;
+        const a = HIMMEL[i], b = HIMMEL[i + 1], x = clamp((t - a[0]) / (b[0] - a[0]));
+        return [1, 2, 3].map((k) => misch(a[k], b[k], x));
+      };
+      const sterne = Array.from({ length: 420 }, () => ({
+        x: rnd() * W, y: Math.pow(rnd(), 1.2) * 1130, r: 0.6 + Math.pow(rnd(), 5) * 2, a: 0.25 + rnd() * 0.7, p: rnd() * TAU, f: 1 + rnd() * 3 }));
+
+      // ---------- Jahreszahl: eigene Ziffern aus einer Linie, 260 hoch ----------
+      const Y0 = 360, NULL_X = 432, NULL_Y = Y0 + 130, NULL_R = 118;
+      const ziffer = (d) => { const p = new Path2D(d), e = document.createElementNS("http://www.w3.org/2000/svg", "path"); e.setAttribute("d", d); return { p, len: e.getTotalLength() }; };
+      const Z2 = ziffer("M 14 86 A 74 74 0 1 1 142 128 L 12 248 L 164 248");
+      const Z6 = ziffer("M 128 12 L 24 128 A 82 82 0 1 0 85 91 A 82 82 0 0 0 24 128");
+      const Z7 = ziffer("M 6 12 L 166 12 L 58 248");
+      const linie = (c, z, x, a, b, farbe, dick) => { // Strich von Anteil a bis b
+        if (b - a <= 0.001) return;
+        c.save(); c.translate(x, Y0); c.lineWidth = dick; c.lineCap = "round"; c.lineJoin = "round"; c.strokeStyle = farbe;
+        c.setLineDash([(b - a) * z.len, z.len * 2]); c.lineDashOffset = -a * z.len; c.stroke(z.p); c.restore();
+      };
+      const jahr = (c, t, dick, a) => {
+        const f = `rgba(255,${lerp(236, 250, smooth(11, 13, t)) | 0},${lerp(200, 238, smooth(11, 13, t)) | 0},${a})`;
+        const m = T.mitternacht;
+        linie(c, Z2, 86, 0, 1, f, dick);
+        linie(c, Z2, 610, 0, 1, f, dick);
+        linie(c, Z6, 826, smooth(m - 0.12, m + 0.22, t), 1, f, dick);
+        linie(c, Z7, 826, 0, smooth(m + 0.08, m + 0.55, t), f, dick);
+        // Null: Ring, bis die Sonne ihn ausfüllt
+        const ring = 1 - smooth(T.sonneDa - 0.25, T.sonneDa + 0.1, t);
+        if (ring > 0) {
+          c.globalAlpha = ring; c.lineWidth = dick; c.strokeStyle = f; c.beginPath();
+          c.arc(NULL_X, NULL_Y, NULL_R, 0, TAU); c.stroke(); c.globalAlpha = 1;
+        }
+      };
+
+      // ---------- Feuerwerk ----------
+      const FARBEN = [[255, 205, 110], [255, 120, 140], [130, 215, 255], [255, 240, 215], [190, 150, 255], [140, 240, 190]];
+      const RAKETEN = [
+        // t, x, y, Grösse, Farbe, Farbe2
+        [2.62, 540, 300, 1.25, 0, 3], [3.0, 220, 560, 0.9, 1, 0], [3.3, 880, 470, 1.0, 2, 3], [3.72, 420, 250, 1.05, 4, 1],
+        [4.05, 800, 720, 0.8, 5, 3], [4.3, 180, 300, 1.0, 0, 0], [4.62, 640, 460, 1.3, 3, 0], [4.95, 930, 240, 0.85, 1, 4], [5.2, 330, 640, 0.95, 2, 5],
+      ].map(([t0, x, y, k, f1, f2]) => ({ t0, x, y, k, f: FARBEN[f1], f2: FARBEN[f2],
+        funken: Array.from({ length: 190 }, (_, i) => {
+          const u = 1 - 2 * ((i + 0.5) / 190), ph = i * 2.39996, s = Math.sqrt(1 - u * u);
+          return { vx: s * Math.cos(ph), vy: s * Math.sin(ph), v: 760 * k * (i % 3 ? 1 : 0.55) * (0.93 + rnd() * 0.14), ende: 1.35 + rnd() * 0.75, p: rnd() * TAU, innen: i % 3 === 0 };
+        }) }));
+      const feuerwerk = (c, t) => {
+        c.save(); c.globalCompositeOperation = "lighter"; c.lineCap = "round";
+        for (const r of RAKETEN) {
+          const q = t - r.t0;
+          if (q < -0.75 || q > 2.3) continue;
+          if (q < 0) { // Aufstieg
+            const s = clamp(1 + q / 0.75), y = (u) => lerp(UFER - 20, r.y, 1 - (1 - u) * (1 - u));
+            const y1 = y(s), y2 = y(Math.max(0, s - 0.12)), g = c.createLinearGradient(0, y1, 0, y2 + 1);
+            g.addColorStop(0, rgb([255, 225, 170], 0.9)); g.addColorStop(1, rgb([255, 170, 90], 0));
+            c.strokeStyle = g; c.lineWidth = 4; c.beginPath(); c.moveTo(r.x, y1); c.lineTo(r.x, y2); c.stroke();
+            continue;
+          }
+          const ort = (f, s) => { const w = (1 - Math.exp(-2.9 * s)) / 2.9; return [r.x + f.vx * f.v * w, r.y + f.vy * f.v * w + 62 * s * s]; };
+          for (const f of r.funken) {
+            const x = q / f.ende; if (x >= 1) continue;
+            const a = Math.pow(1 - x, 1.15) * (x > 0.55 ? 0.6 + 0.4 * Math.sin(t * 38 + f.p) : 1);
+            const [x1, y1] = ort(f, q), [x2, y2] = ort(f, Math.max(0, q - 0.07 - 0.34 * x));
+            c.strokeStyle = rgb(misch([255, 252, 240], f.innen ? r.f2 : r.f, smooth(0, 0.12, x)), a);
+            c.lineWidth = lerp(5.5, 2.4, x); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+          }
+          punkt(c, WEISS, r.x, r.y, 240 * r.k, 0.8 * Math.exp(-q * 9)); c.globalAlpha = 1;
+        }
+        c.restore();
+      };
+      const blitz = (t) => { // wie hell das Feuerwerk Berge und See beleuchtet
+        let s = 0, f = [0, 0, 0];
+        for (const r of RAKETEN) { const q = t - r.t0; if (q < 0) continue; const a = Math.exp(-q * 2.6); s += a; f = f.map((v, i) => v + r.f[i] * a); }
+        return s < 0.01 ? [0, [0, 0, 0]] : [clamp(s), f.map((v) => v / s)];
+      };
+
+      // ---------- Himmelslaternen ----------
+      const LATERNEN = Array.from({ length: 54 }, (_, i) => {
+        const nah = Math.pow(rnd(), 2.2);
+        return { x: 40 + ((i * 0.618034) % 1) * 1000, t0: 4.6 + rnd() * 3.2, g: lerp(13, 50, nah), v: lerp(150, 285, nah), p: rnd() * TAU, d: (rnd() - 0.4) * 60, s: rnd() };
+      }).sort((a, b) => a.g - b.g);
+      const laternen = (c, t, nurSchein) => {
+        const weg = 1 - smooth(11.2, 12.6, t);
+        for (const l of LATERNEN) {
+          const q = t - l.t0; if (q < 0 || weg <= 0) continue;
+          const y = UFER + l.g - l.v * (q + 0.35 * (Math.exp(-q * 2) - 1)), x = l.x + l.d * q * 0.35 + Math.sin(q * 0.9 + l.p) * 13;
+          if (y < -80) continue;
+          const g = l.g, a = smooth(0, 0.5, q) * weg, fl = 0.9 + 0.1 * Math.sin(t * 9 + l.p);
+          c.save(); c.globalCompositeOperation = "lighter"; punkt(c, WARM, x, y, g * 3.1, 0.55 * a * fl); c.restore();
+          if (nurSchein) continue;
+          c.save(); c.translate(x, y); c.rotate(Math.sin(q * 1.1 + l.p) * 0.07); c.globalAlpha = a;
+          const gr = c.createLinearGradient(0, -g * 0.8, 0, g * 0.75);
+          gr.addColorStop(0, "#d9682f"); gr.addColorStop(0.5, "#ff9f4a"); gr.addColorStop(1, "#fff0b8");
+          c.fillStyle = gr; c.beginPath();
+          c.moveTo(-g * 0.42, g * 0.75); c.bezierCurveTo(-g * 0.62, g * 0.1, -g * 0.66, -g * 0.8, 0, -g * 0.82);
+          c.bezierCurveTo(g * 0.66, -g * 0.8, g * 0.62, g * 0.1, g * 0.42, g * 0.75); c.closePath(); c.fill();
+          c.fillStyle = "rgba(120,45,20,0.75)"; c.fillRect(-g * 0.42, g * 0.71, g * 0.84, Math.max(1.5, g * 0.06));
+          c.restore();
+        }
+      };
+
+      // ---------- Lichterweg auf den Gipfel ----------
+      const GIPFEL = [761, 868];
+      const WEG = [[556, 1232], [660, 1212], [610, 1186], [735, 1160], [668, 1128], [795, 1098], [712, 1064], [812, 1034], [742, 1004], [806, 976], [758, 950], [788, 926], GIPFEL];
+      const wegPunkte = (() => { // weiche Kehren, gleichmässig verteilte Lichter
+        const roh = [];
+        for (let i = 0; i < WEG.length - 1; i++) {
+          const a = WEG[Math.max(0, i - 1)], b = WEG[i], c = WEG[i + 1], d = WEG[Math.min(WEG.length - 1, i + 2)];
+          for (let k = 0; k < 40; k++) {
+            const u = k / 40, h = (j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * 0.6 * u + (6 * (c[j] - b[j]) - (c[j] - a[j]) * 1.2 - (d[j] - b[j]) * 0.6) * u * u + (-4 * (c[j] - b[j]) + (c[j] - a[j]) * 0.6 + (d[j] - b[j]) * 0.6) * u * u * u);
+            roh.push([h(0), h(1)]);
+          }
+        }
+        roh.push(GIPFEL);
+        const p = [roh[0]]; let rest = 0;
+        for (let i = 1; i < roh.length; i++) {
+          rest += Math.hypot(roh[i][0] - roh[i - 1][0], roh[i][1] - roh[i - 1][1]);
+          const ab = lerp(13, 7, i / roh.length);
+          if (rest >= ab) { p.push(roh[i]); rest = 0; }
+        }
+        return p;
+      })();
+      const lichterweg = (c, t) => {
+        const kopf = smooth(T.weg, T.wegEnde, t) * wegPunkte.length, tag = 1 - 0.75 * smooth(12.4, 13.6, t);
+        if (kopf <= 0) return;
+        c.save(); c.globalCompositeOperation = "lighter";
+        wegPunkte.forEach(([x, y], i) => {
+          if (i > kopf) return;
+          const nah = lerp(1, 0.6, i / wegPunkte.length), frisch = Math.exp(-(kopf - i) * 0.16);
+          punkt(c, WARM, x, y, (11 + 22 * frisch) * nah, (0.85 + 0.15 * Math.sin(t * 5 + i)) * tag);
+          punkt(c, WEISS, x, y, 5 * nah + 5 * frisch, tag);
+        });
+        const an = t - T.wegEnde + 0.08; // Gipfel erreicht: Aufleuchten
+        if (an > 0) punkt(c, WEISS, GIPFEL[0], GIPFEL[1] - 14, 60 + 170 * smooth(0, 0.5, an), 0.95 * Math.exp(-an * 1.5));
+        c.restore();
+      };
+      // zwei Menschen am Gipfel, Hand in Hand, freie Arme hoch
+      const gipfelpaar = (c, t) => {
+        const a = smooth(T.wegEnde - 0.1, T.wegEnde + 0.15, t); if (a <= 0) return;
+        const arm = smooth(T.wegEnde + 0.15, T.wegEnde + 0.6, t);
+        c.save(); c.translate(GIPFEL[0], GIPFEL[1] + 3); c.globalAlpha = a; c.strokeStyle = c.fillStyle = "#1c1330"; c.lineCap = "round";
+        for (const s of [-1, 1]) {
+          const x = s * 9;
+          c.lineWidth = 4.6; c.beginPath(); c.moveTo(x, -13); c.lineTo(x, -25); c.stroke();
+          c.lineWidth = 3; c.beginPath(); c.moveTo(x - 3, 0); c.lineTo(x, -13); c.lineTo(x + 3, 0); c.stroke();
+          c.beginPath(); c.moveTo(x, -25); c.lineTo(x + s * 9, lerp(-15, -38, arm)); c.stroke();
+          c.beginPath(); c.moveTo(x, -25); c.lineTo(0, lerp(-16, -31, arm)); c.stroke();
+          c.beginPath(); c.arc(x, -32, 4.3, 0, TAU); c.fill();
+        }
+        c.restore();
+      };
+
+      // ---------- Dorf am Ufer ----------
+      const HAEUSER = [];
+      for (let i = 0; i < 17; i++) {
+        const x = i < 11 ? 18 + i * 37 + rnd() * 12 : 838 + (i - 11) * 40 + rnd() * 12;
+        HAEUSER.push({ x, b: 26 + rnd() * 14, h: 13 + rnd() * 9, y: UFER - 3 - rnd() * 9, an: rnd() < 0.55 ? 0 : 2.55 + rnd() * 0.8, p: rnd() });
+      }
+      const dorf = (c, t, hell) => {
+        const wand = rgb(misch([10, 13, 32], [92, 62, 66], hell)), dach = rgb(misch([112, 132, 186], [244, 214, 206], hell));
+        const haus = (x, y, b, h) => {
+          c.fillStyle = wand; c.fillRect(x, y - h, b, h + 6);
+          c.fillStyle = dach; c.beginPath(); c.moveTo(x - 4, y - h + 1); c.lineTo(x + b / 2, y - h - b * 0.36); c.lineTo(x + b + 4, y - h + 1); c.closePath(); c.fill();
+        };
+        HAEUSER.forEach((g) => {
+          haus(g.x, g.y, g.b, g.h);
+          const a = (g.an ? smooth(g.an, g.an + 0.15, t) : 1) * (1 - 0.7 * hell);
+          if (a <= 0) return;
+          c.fillStyle = `rgba(255,196,105,${a})`;
+          for (let k = 0; k < 2; k++) c.fillRect(g.x + g.b * (0.22 + 0.38 * k), g.y - g.h * 0.68, 5, 6);
+          c.save(); c.globalCompositeOperation = "lighter"; punkt(c, WARM, g.x + g.b / 2, g.y - g.h * 0.5, 26, 0.35 * a); c.restore();
+        });
+        // Kirche mit Spitzhelm
+        const x = 236, y = UFER - 8;
+        haus(x + 14, y, 44, 22);
+        c.fillStyle = wand; c.fillRect(x, y - 52, 17, 58);
+        c.fillStyle = dach; c.beginPath(); c.moveTo(x - 3, y - 51); c.lineTo(x + 8.5, y - 100); c.lineTo(x + 20, y - 51); c.closePath(); c.fill();
+        c.fillStyle = `rgba(255,214,140,${1 - 0.6 * hell})`; c.beginPath(); c.arc(x + 8.5, y - 41, 4.2, 0, TAU); c.fill();
+      };
+
+      // ---------- Sonne ----------
+      const sonneOrt = (t) => {
+        const u = clamp((t - T.sonne) / (T.sonneDa - T.sonne)), e = 1 - Math.pow(1 - u, 2.0);
+        return [lerp(352, NULL_X, smooth(0, 1, e)), lerp(1290, NULL_Y, e)];
+      };
+      const sonne = (c, t) => {
+        if (t < T.sonne) return;
+        const [x, y] = sonneOrt(t), r = NULL_R + 14, puls = 1 + 0.03 * Math.sin((t - T.sonneDa) * 2.4) * smooth(T.sonneDa, T.sonneDa + 0.6, t);
+        const hof = c.createRadialGradient(x, y, r * 0.8, x, y, 760 * puls);
+        hof.addColorStop(0, "rgba(255,236,176,0.85)"); hof.addColorStop(0.2, "rgba(255,214,140,0.38)"); hof.addColorStop(1, "rgba(255,190,120,0)");
+        c.fillStyle = hof; c.fillRect(0, 0, W, UFER);
+        const s = c.createRadialGradient(x, y, 0, x, y, r);
+        s.addColorStop(0, "#fffdf2"); s.addColorStop(0.7, "#fff3c4"); s.addColorStop(0.97, "#ffdf86"); s.addColorStop(1, "rgba(255,223,134,0)");
+        c.fillStyle = s; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+      };
+
+      // ---------- weisse Vögel am Neujahrsmorgen ----------
+      const VOEGEL = [[0, 0, 1], [-74, 38, 0.8], [-58, -46, 0.72], [-142, 8, 0.62], [-150, 82, 0.6]];
+      const voegel = (c, t) => {
+        if (t < 12.5) return;
+        VOEGEL.forEach(([dx, dy, k], i) => {
+          const q = t - 12.5, x = -60 + q * 265 + dx, y = 905 - q * 62 + dy + Math.sin(q * 2 + i) * 7;
+          const s = Math.sin(t * 11 + i * 1.7) * 0.8 + 0.15, g = 30 * k;
+          c.fillStyle = "#fffaf3"; c.beginPath();
+          c.moveTo(x + g * 0.75, y - g * 0.06); c.quadraticCurveTo(x + g * 0.2, y - g * 0.2, x + g * 0.1, y - g * 0.1);
+          c.quadraticCurveTo(x - g * 0.1, y - g * s * 0.7, x - g * 0.5, y - g * s * 1.25); c.quadraticCurveTo(x - g * 0.42, y - g * s * 0.4, x - g * 0.35, y + g * 0.02);
+          c.lineTo(x - g * 0.95, y + g * 0.1); c.quadraticCurveTo(x, y + g * 0.32, x + g * 0.75, y - g * 0.06); c.fill();
+        });
+      };
+
+      const glitzer = Array.from({ length: 260 }, () => ({ u: rnd() * 2 - 1, y: Math.pow(rnd(), 1.3), p: rnd() * TAU, f: 2 + rnd() * 4, b: 10 + rnd() * 34 }));
+
+      // =====================================================================
+      const zeichne = (t) => {
+        const c = oben, [f1, f2, f3] = himmelFarben(t);
+        const nacht = 1 - smooth(9.4, 11.8, t), daemm = smooth(9.2, 11.6, t), tag = smooth(11.8, 13.5, t);
+        const [bl, blF] = blitz(t);
+
+        // Himmel und Sterne
+        const g = c.createLinearGradient(0, 0, 0, UFER);
+        g.addColorStop(0, rgb(f1)); g.addColorStop(0.55, rgb(f2)); g.addColorStop(0.95, rgb(f3));
+        c.fillStyle = g; c.fillRect(0, 0, W, UFER);
+        if (nacht > 0) { c.fillStyle = "#fff"; for (const s of sterne) { c.globalAlpha = s.a * nacht * (0.75 + 0.25 * Math.sin(t * s.f + s.p)); c.beginPath(); c.arc(s.x, s.y, s.r, 0, TAU); c.fill(); } c.globalAlpha = 1; }
+        sonne(c, t);
+
+        // Jahreszahl, während der Wünsche etwas zurückgenommen
+        const jz = smooth(0, 0.5, t + 0.25) * (1 - 0.35 * smooth(5.8, 6.6, t) + 0.35 * smooth(12.2, 13.4, t));
+        const puls = 1 + 0.5 * Math.exp(-Math.max(0, t - T.mitternacht - 0.3) * 3) * (t > T.mitternacht + 0.3 ? 1 : 0);
+        jahr(c, t, 27, jz);
+        feuerwerk(c, t);
+
+        // Berge: Nacht → Alpenglühen → Morgensonne
+        c.drawImage(bNacht, 0, 820);
+        if (daemm > 0) { c.globalAlpha = daemm; c.drawImage(bDaemm, 0, 820); c.globalAlpha = 1; }
+        if (tag > 0) { c.globalAlpha = tag; c.drawImage(bSonne, 0, 820); c.globalAlpha = 1; }
+        if (bl > 0) { // Widerschein des Feuerwerks auf dem Schnee
+          const k = licht; k.globalCompositeOperation = "source-over"; k.clearRect(0, 0, W, UFER); k.drawImage(bNacht, 0, 820);
+          k.globalCompositeOperation = "multiply"; k.fillStyle = rgb(blF); k.fillRect(0, 820, W, 420);
+          k.globalCompositeOperation = "destination-in"; k.drawImage(bNacht, 0, 820); k.globalCompositeOperation = "source-over";
+          c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.6 * bl; c.drawImage(k.canvas, 0, 0); c.restore();
+        }
+        lichterweg(c, t);
+        gipfelpaar(c, t);
+        dorf(c, t, smooth(11.2, 13.5, t));
+        laternen(c, t, false);
+        voegel(c, t);
+
+        // Schein um alles Leuchtende (kleine, weichgezeichnete Kopie)
+        const k = licht; k.clearRect(0, 0, W, UFER);
+        jahr(k, t, 27, jz); feuerwerk(k, t); laternen(k, t, true);
+        klein.clearRect(0, 0, W / 4, UFER / 4); klein.filter = "blur(7px)"; klein.drawImage(k.canvas, 0, 0, W / 4, UFER / 4); klein.filter = "none";
+        c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = clamp(0.75 * puls * (1 - 0.55 * tag)); c.drawImage(klein.canvas, 0, 0, W, UFER); c.restore();
+
+        // ---------- Ausgabe: oben das Bild, unten der See ----------
+        aus.drawImage(oben.canvas, 0, 0);
+        const ST = 1.62, ZH = 3; // Spiegelbild gestaucht, zeilenweise gewellt
+        for (let y = 0; y < H - UFER; y += ZH) {
+          const n = y / (H - UFER), w = n * n * 0.85 + 0.03;
+          const wx = (Math.sin(y * 0.30 / (0.25 + n) + t * 2.1) * 9 + Math.sin(y * 0.11 + t * 1.3) * 7) * w;
+          const wy = Math.sin(y * 0.55 / (0.3 + n) - t * 2.7) * 16 * w;
+          const sy = clamp(UFER - 2 - (y + wy) * ST - ZH * ST, 0, UFER - ZH * ST);
+          aus.save(); aus.translate(0, UFER + y + ZH); aus.scale(1, -1);
+          aus.drawImage(oben.canvas, 0, sy, W, ZH * ST, wx - 14, 0, W + 28, ZH + 0.6); aus.restore();
+        }
+        const see = aus.createLinearGradient(0, UFER, 0, H), tief = misch([5, 9, 28], [205, 140, 140], tag * 0.9 + daemm * 0.1);
+        see.addColorStop(0, rgb(tief, lerp(0.30, 0.12, tag))); see.addColorStop(1, rgb(tief, lerp(0.58, 0.30, tag)));
+        aus.fillStyle = see; aus.fillRect(0, UFER, W, H - UFER);
+        // Uferlinie
+        aus.fillStyle = rgb(misch([6, 9, 24], [86, 56, 66], tag), 0.75); aus.fillRect(0, UFER - 1, W, 3);
+
+        // Sonnenstrasse auf dem Wasser
+        if (tag > 0) {
+          const [sx] = sonneOrt(t);
+          aus.save(); aus.globalCompositeOperation = "lighter";
+          for (const p of glitzer) {
+            const y = UFER + 6 + p.y * (H - UFER), b = lerp(26, 210, p.y), a = Math.pow(0.5 + 0.5 * Math.sin(t * p.f + p.p), 3) * 0.75 * tag * (1 - Math.abs(p.u) * 0.7);
+            aus.fillStyle = `rgba(255,236,190,${a})`; aus.beginPath();
+            aus.ellipse(sx + p.u * b, y, p.b * lerp(0.35, 1.2, p.y), lerp(1, 3.4, p.y), 0, 0, TAU); aus.fill();
+          }
+          aus.restore();
+          // heller Dunst als ruhiger Grund für den Gruss
+          const h = smooth(13.3, 14.2, t), d = aus.createLinearGradient(0, 1270, 0, 1760);
+          d.addColorStop(0, "rgba(255,232,206,0)"); d.addColorStop(0.22, `rgba(255,232,206,${0.82 * h})`); d.addColorStop(0.75, `rgba(255,232,206,${0.82 * h})`); d.addColorStop(1, "rgba(255,232,206,0)");
+          aus.fillStyle = d; aus.fillRect(0, 1270, W, 490);
+        }
+        // Mitternacht: kurzer Lichtblitz
+        const m = t - T.mitternacht - 0.1;
+        if (m > 0 && m < 1) { aus.fillStyle = `rgba(255,240,205,${0.22 * Math.exp(-m * 6)})`; aus.fillRect(0, 0, W, H); }
+      };
+
+      // ---------- Zeitachse ----------
+      const tl = gsap.timeline({ paused: true });
+      // Setter statt onUpdate: zeichnet auch bei stummem seek()
+      const uhr = { _t: 0, get t() { return this._t; }, set t(v) { this._t = v; zeichne(v); } };
+      tl.to(uhr, { t: D, duration: D, ease: "none" }, 0);
+      const rein = (id, a, b) => {
+        tl.fromTo(id, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, a);
+        if (b) tl.to(id, { opacity: 0, y: -14, duration: 0.35, ease: "power2.in" }, b);
+      };
+      rein("#hook", 0.05, 2.1);
+      rein("#w1", 2.95, 5.55);
+      rein("#w2", 6.1, 8.75);
+      rein("#w3", 9.3, 11.75);
+      rein("#gruss", 13.75);
+      rein("#absender", 14.25);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      zeichne(0);
+      tl.seek(0);
+      window.__neujahrFertig();
+    </script>
+  </body>
+</html>

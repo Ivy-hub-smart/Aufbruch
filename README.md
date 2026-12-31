@@ -332,3 +332,29 @@ npm run render:bern-bg && npm run render:bern
 Den Namen und die Zeilen der Einblendung änderst du oben in `index.html` (`<div id="name">`),
 das Ziel auf der Erde über `ZIEL` (Breiten-/Längengrad), Zeitpunkt des Hutziehens über `heb`
 und `lift` unten in der Zeitachse.
+
+## Video: Glückliches, friedliches und erfolgreiches 2027
+
+17 Sekunden Neujahrsgruss, ein einziges Bild ohne Schnitt: Winternacht am Bergsee, über dem
+Wasser leuchtet «2026». Um Mitternacht läuten die Glocken und die 6 wird zur 7. Feuerwerk über
+den verschneiten Gipfeln („Glücklich“), Himmelslaternen steigen auf („Friedlich“), ein Weg aus
+Lichtern führt zwei Menschen auf den Gipfel („Erfolgreich“). Dann geht die Sonne auf und wird
+zur Null in 2027: „Ein glückliches, friedliches und erfolgreiches neues Jahr!“ Alles spiegelt
+sich im See.
+
+| Teil | Tool | Datei |
+|---|---|---|
+| See, Jahreszahl, Feuerwerk, Laternen, Lichterweg, Sonne, Texte | HyperFrames | `hyperframes/neujahr/index.html` |
+| Bergpanorama in drei Lichtstimmungen (eigenes Höhenmodell) | Python | `hyperframes/neujahr/berge.py` |
+| Klang: Glocken, Feuerwerk, Klavier, Glöckchen (lizenzfrei, eigene Synthese) | Python | `remotion/scripts/neujahr-sound.py` |
+
+Fertiges Video: `remotion/out/neujahr-2027.mp4`
+
+```bash
+npm run render:neujahr-bg && npm run render:neujahr
+```
+
+Die Texte stehen oben in `index.html` (`<div id="texte">`), die Zeitpunkte in `T` und bei
+`rein(…)`, die Raketen in `RAKETEN` (gleiche Zeiten auch in `neujahr-sound.py`).
+Schrift: Jost (SIL Open Font License). Die Berge nur bei Änderungen neu rechnen:
+`cd hyperframes/neujahr && python3 berge.py` (braucht `numpy` und `pillow`).
