@@ -416,3 +416,20 @@ npm run render:apresski-bg && npm run render:apresski
 
 Ein geschütztes Lied (z. B. „Helm, Brille, Ski“) nicht einbauen, sondern beim Posten in der App
 aus der Musikbibliothek wählen. Schrift: Titan One (SIL OFL).
+
+## Video: Bergsee in Lila 2027 (10 Sekunden)
+
+Kurzfassung des Bergsee-Videos in Lila: Feuerwerk („Glücklich“), Himmelslaternen („Friedlich“),
+Lichterweg auf den Gipfel („Erfolgreich“), die Sonne wird zur Null in 2027 („Ein glückliches,
+friedliches und erfolgreiches neues Jahr!“). Je 2 Sekunden, im Takt der Gitarre (120 BPM).
+
+| Teil | Tool | Datei |
+|---|---|---|
+| Szene und Texte (Zeitplan in `ABLAUF`) | HyperFrames | `hyperframes/lila/index.html` |
+| Akustikgitarre (eigene Komposition und Synthese, lizenzfrei) | Python | `remotion/scripts/lila-gitarre.py` |
+
+Fertiges Video: `remotion/out/bergsee-lila-2027.mp4`
+
+```bash
+npm run render:lila-bg && npm run render:lila
+```

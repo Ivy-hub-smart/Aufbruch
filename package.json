@@ -42,6 +42,8 @@
     "render:traviata-bg": "cd hyperframes/traviata && npx hyperframes render -f 30 -q high -o ../../remotion/public/hyperframes-traviata.mp4",
     "render:traviata": "python3 remotion/scripts/traviata-musik.py remotion/public/traviata-musik.wav && ffmpeg -y -i remotion/public/hyperframes-traviata.mp4 -i remotion/public/traviata-musik.wav -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart remotion/out/traviata-2027.mp4",
     "render:apresski-bg": "cd hyperframes/apresski && npx hyperframes render -f 30 -q high -o ../../remotion/public/hyperframes-apresski.mp4",
-    "render:apresski": "python3 remotion/scripts/apresski-beat.py remotion/public/apresski-beat.wav && ffmpeg -y -i remotion/public/hyperframes-apresski.mp4 -i remotion/public/apresski-beat.wav -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart remotion/out/apresski-2027.mp4"
+    "render:apresski": "python3 remotion/scripts/apresski-beat.py remotion/public/apresski-beat.wav && ffmpeg -y -i remotion/public/hyperframes-apresski.mp4 -i remotion/public/apresski-beat.wav -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart remotion/out/apresski-2027.mp4",
+    "render:lila-bg": "cd hyperframes/lila && npx hyperframes render -f 30 -q high -o ../../remotion/public/hyperframes-lila.mp4",
+    "render:lila": "python3 remotion/scripts/lila-gitarre.py remotion/public/lila-gitarre.wav && ffmpeg -y -i remotion/public/hyperframes-lila.mp4 -i remotion/public/lila-gitarre.wav -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart remotion/out/bergsee-lila-2027.mp4"
   }
 }
