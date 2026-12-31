@@ -434,3 +434,23 @@ Fertiges Video: `remotion/out/bergsee-lila-2027.mp4`
 ```bash
 npm run render:lila-bg && npm run render:lila
 ```
+
+## Video: Happy New Year am Matterhorn (Dunkelblau, Blau, Violett, 10 Sekunden)
+
+Mondnacht am Matterhorn: Die Kamera fährt vom Gipfel zurück, beim Drop explodiert das Feuerwerk
+und beleuchtet den Berg, HAPPY – NEW – YEAR knallen im Takt herein (168 BPM).
+
+| Teil | Tool | Datei |
+|---|---|---|
+| Szene, Feuerwerk, Dorf, Text | HyperFrames | `hyperframes/matterhorn/index.html` |
+| Matterhorn und drei Lichtbilder | Python | `hyperframes/matterhorn/berg.py` |
+| Happy Hardcore (eigene Komposition und Synthese, lizenzfrei) | Python | `remotion/scripts/matterhorn-rave.py` |
+
+Fertiges Video: `remotion/out/matterhorn-2027.mp4`
+
+```bash
+npm run render:matterhorn-bg && npm run render:matterhorn
+```
+
+Umgebung aus offenen Höhendaten (AWS Terrain Tiles / Mapzen, u. a. EU-DEM Copernicus und SRTM),
+der Gipfel ist nach seinen vier Graten nachgeformt. Schrift: Righteous (SIL OFL).
