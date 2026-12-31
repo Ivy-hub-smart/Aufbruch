@@ -3,7 +3,7 @@
 python3 matterhorn-hiphop.py public/matterhorn-hiphop.wav
 
 84 BPM mit Percussion im Doppeltempo, 14 Schläge = 10 s, d-Moll/phrygisch. Schlag hier = 2 Schläge in index.html:
-  0–4    Trommeln allein, Gruppenrufe, Sirene und Wirbel
+  0–4    Trommeln allein, Gruppenrufe und Wirbel
   4–12   Beat: stotternder Bass, Bläserstösse, Trommeln; HAPPY 4, NEW 5, YEAR 6
   8      zweite Hälfte dichter, mit Zupfmotiv; 2027 auf 11, Roger auf 12 (Stopp und Antwort)
   13     Schlussschlag
@@ -202,12 +202,9 @@ for r in range(2):
         if q < 12:
             add(zupf(m), q, 0.52, 0.5 if i % 2 else -0.5, 0.3); add(zupf(m - 12), q, 0.32, 0, 0.2)
 
-# ---------- Einleitung: Rufe, Sirene, Wirbel ----------
+# ---------- Einleitung: Rufe, Rauschen, Wirbel ----------
 t = zeit(4 * S * 0.97)
 x = t / t[-1]
-f = 420 + 420 * x + 130 * np.sin(2 * np.pi * (1.4 * t + 1.4 * x**2 * t[-1] / 2))
-ph = 2 * np.pi * np.cumsum(f) / SR
-add((np.sin(ph) + 0.4 * np.sin(2 * ph) + 0.25 * np.sin(3 * ph)) * x**1.3, 0, 0.08, 0.2, 0.5)
 add(band(rng.standard_normal(len(t)), 1200, 10000) * x**3, 0, 0.13, 0, 0.3)
 for q in (1, 2, 3):
     add(clap(), q, 0.34, 0, 0.35)
