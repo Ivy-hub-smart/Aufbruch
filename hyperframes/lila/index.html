@@ -29,16 +29,18 @@
         <div id="w1" class="zeile wunsch">Glücklich</div>
         <div id="w2" class="zeile wunsch">Friedlich</div>
         <div id="w3" class="zeile wunsch">Erfolgreich</div>
-        <div id="gruss" class="zeile">Ein glückliches, friedliches<br />und erfolgreiches neues Jahr!</div>
+        <div id="w4" class="zeile wunsch">Gesund</div>
+        <div id="gruss" class="zeile">Ein glückliches, friedliches,<br />erfolgreiches und gesundes<br />neues Jahr!</div>
       </div>
     </div>
     <script type="module">
       // =====================================================================
-      // Neujahr 2027 in Lila: der Bergsee als 10-Sekunden-Fassung (120 BPM).
-      //   0 – 2 s   Feuerwerk über den Schneegipfeln        «Glücklich»
-      //   2 – 4 s   Himmelslaternen steigen auf             «Friedlich»
-      //   4 – 6 s   Lichterweg bis zum Gipfel, zwei jubeln   «Erfolgreich»
-      //   6 – 8 s   die Sonne geht auf und wird zur 0        Neujahrsgruss
+      // Neujahr 2027 in Lila und Gold: der Bergsee in 10 Sekunden (144 BPM, 6 Takte).
+      //   Takt 1    Feuerwerk über den Schneegipfeln          «Glücklich»
+      //   Takt 2    Himmelslaternen steigen auf               «Friedlich»
+      //   Takt 3    Lichterweg bis zum Gipfel, zwei jubeln     «Erfolgreich»
+      //   Takt 4    Seerosen öffnen sich auf dem See          «Gesund»
+      //   Takt 5–6  die Sonne geht goldgelb auf und wird zur 0   Neujahrsgruss
       // Die Szene kennt ihre eigene Zeit: ABLAUF übersetzt Videozeit in Szenenzeit.
       // Alles ist eine reine Funktion der Zeit (zeichne(t)), der See spiegelt
       // jeweils das fertige Bild darüber.
@@ -68,7 +70,7 @@
       const lade = async (f) => { const i = new Image(); i.src = "assets/" + f; await i.decode(); return i; };
       const berge = await Promise.all(
         ["berge-nacht.png", "berge-daemmerung.png", "berge-sonne.png"].map(lade));
-      const [bNacht, bDaemm, bSonne] = [lila(berge[0], "#8a5cd6", 0.85), lila(berge[1], "#b06ad8", 0.75), lila(berge[2], "#b98ae0", 0.8)];
+      const [bNacht, bDaemm, bSonne] = [lila(berge[0], "#8a5cd6", 0.85), lila(berge[1], "#b06ad8", 0.75), lila(berge[2], "#e8b45a", 0.4)];
       await document.fonts.load('500 74px "Jost"');
 
       // ---------- weicher Lichtpunkt ----------
@@ -85,8 +87,8 @@
         [0,    [20, 8, 48],    [58, 26, 112],   [128, 74, 178]],
         [8.8,  [24, 10, 56],   [70, 32, 128],   [146, 86, 190]],
         [11.4, [66, 36, 128],  [146, 86, 190],  [232, 150, 214]],
-        [13.4, [134, 104, 208], [204, 158, 232], [248, 208, 236]],
-        [16,   [146, 118, 216], [214, 172, 236], [250, 216, 240]],
+        [13.6, [146, 104, 178], [250, 182, 104], [255, 224, 124]],
+        [16,   [172, 122, 172], [253, 190, 88],  [255, 232, 130]],
       ];
       const himmelFarben = (t) => {
         let i = 0;
@@ -109,7 +111,7 @@
         c.setLineDash([(b - a) * z.len, z.len * 2]); c.lineDashOffset = -a * z.len; c.stroke(z.p); c.restore();
       };
       const jahr = (c, t, dick, a) => {
-        const f = `rgba(${lerp(238, 255, smooth(11, 13, t)) | 0},${lerp(214, 250, smooth(11, 13, t)) | 0},255,${a})`;
+        const f = `rgba(${lerp(238, 255, smooth(11, 13, t)) | 0},${lerp(214, 253, smooth(11, 13, t)) | 0},${lerp(255, 240, smooth(12, 13.6, t)) | 0},${a})`;
         const m = T.mitternacht;
         linie(c, Z2, 86, 0, 1, f, dick);
         linie(c, Z2, 610, 0, 1, f, dick);
@@ -247,7 +249,7 @@
         HAEUSER.push({ x, b: 26 + rnd() * 14, h: 13 + rnd() * 9, y: UFER - 3 - rnd() * 9, an: rnd() < 0.55 ? 0 : 2.55 + rnd() * 0.8, p: rnd() });
       }
       const dorf = (c, t, hell) => {
-        const wand = rgb(misch([24, 12, 48], [92, 60, 122], hell)), dach = rgb(misch([150, 124, 206], [244, 222, 248], hell));
+        const wand = rgb(misch([24, 12, 48], [112, 66, 84], hell)), dach = rgb(misch([150, 124, 206], [255, 236, 200], hell));
         const haus = (x, y, b, h) => {
           c.fillStyle = wand; c.fillRect(x, y - h, b, h + 6);
           c.fillStyle = dach; c.beginPath(); c.moveTo(x - 4, y - h + 1); c.lineTo(x + b / 2, y - h - b * 0.36); c.lineTo(x + b + 4, y - h + 1); c.closePath(); c.fill();
@@ -277,10 +279,10 @@
         if (t < T.sonne) return;
         const [x, y] = sonneOrt(t), r = NULL_R + 14, puls = 1 + 0.03 * Math.sin((t - T.sonneDa) * 2.4) * smooth(T.sonneDa, T.sonneDa + 0.6, t);
         const hof = c.createRadialGradient(x, y, r * 0.8, x, y, 760 * puls);
-        hof.addColorStop(0, "rgba(255,226,250,0.9)"); hof.addColorStop(0.2, "rgba(238,176,246,0.42)"); hof.addColorStop(1, "rgba(214,150,240,0)");
+        hof.addColorStop(0, "rgba(255,240,170,0.9)"); hof.addColorStop(0.2, "rgba(255,214,110,0.42)"); hof.addColorStop(1, "rgba(255,196,80,0)");
         c.fillStyle = hof; c.fillRect(0, 0, W, UFER);
         const s = c.createRadialGradient(x, y, 0, x, y, r);
-        s.addColorStop(0, "#ffffff"); s.addColorStop(0.7, "#fff0f8"); s.addColorStop(0.97, "#ffc4ec"); s.addColorStop(1, "rgba(255,196,236,0)");
+        s.addColorStop(0, "#ffffff"); s.addColorStop(0.7, "#fff6c8"); s.addColorStop(0.97, "#ffd84a"); s.addColorStop(1, "rgba(255,216,74,0)");
         c.fillStyle = s; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
       };
 
@@ -298,14 +300,46 @@
         });
       };
 
+      // ---------- Seerosen: treiben als Knospen herein und öffnen sich ----------
+      const ROSEN = [ // x, y, Grösse, öffnet sich um
+        [118, 1596, 0.62, 12.0], [968, 1584, 0.60, 12.25], [905, 1722, 0.95, 12.45], [170, 1738, 1.0, 12.65], [735, 1846, 1.2, 12.9], [372, 1862, 1.25, 13.15]];
+      const seerosen = (c, t, hell) => ROSEN.forEach(([x0, y0, k, t0], i) => {
+        const da = smooth(t0 - 0.6, t0 - 0.1, t); if (da <= 0) return;
+        const auf = 1 - Math.pow(1 - clamp((t - t0) / 1.5), 3), x = x0 + Math.sin(t * 0.7 + i * 2) * 5, y = y0 + Math.sin(t * 1.3 + i) * 3;
+        c.save(); c.translate(x, y); c.scale(k, k); c.globalAlpha = da;
+        const blatt = (bx, by, r, w) => { // Schwimmblatt mit Kerbe
+          c.save(); c.translate(bx, by); c.scale(1, 0.34);
+          const g = c.createLinearGradient(0, -r, 0, r);
+          g.addColorStop(0, rgb(misch([84, 92, 140], [150, 178, 104], hell))); g.addColorStop(1, rgb(misch([42, 40, 92], [74, 122, 78], hell)));
+          c.fillStyle = g; c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, r, w + 0.2, w + TAU - 0.2); c.closePath(); c.fill(); c.restore();
+        };
+        blatt(-70, 16, 74, 2.6); blatt(76, 20, 64, 0.5); blatt(6, 30, 84, 1.4);
+        c.save(); c.globalCompositeOperation = "lighter"; punkt(c, LILA, 0, -26, 150, 0.32 * auf * da * (1 - 0.5 * hell)); c.restore(); c.globalAlpha = da;
+        const kranz = (n, weit, len, br, hebt, f) => { // Blütenblätter, von aussen zur Mitte
+          for (let j = 0; j < n; j++) {
+            const m = n === 1 ? 0 : (j % 2 ? 1 : -1) * (1 - Math.floor(j / 2) / Math.floor(n / 2)); // aussen zuerst
+            c.save(); c.translate(m * 13 * auf, hebt); c.rotate(m * weit * (0.12 + 0.88 * auf));
+            const l = len * (0.72 + 0.28 * auf) * (1 - 0.1 * Math.abs(m)), g = c.createLinearGradient(0, 0, 0, -l);
+            g.addColorStop(0, rgb(misch([246, 232, 255], [255, 250, 240], hell))); g.addColorStop(1, rgb(f));
+            c.fillStyle = g; c.strokeStyle = "rgba(96,30,150,0.30)"; c.lineWidth = 1.4;
+            c.beginPath(); c.moveTo(0, 6); c.bezierCurveTo(-br, -l * 0.25, -br * 0.8, -l * 0.8, 0, -l); c.bezierCurveTo(br * 0.8, -l * 0.8, br, -l * 0.25, 0, 6); c.fill(); c.stroke(); c.restore();
+          }
+        };
+        kranz(9, 1.38, 80, 19, 14, [176, 92, 232]);
+        kranz(7, 0.98, 72, 18, 14, [204, 132, 246]);
+        c.fillStyle = "#ffc94f"; for (let j = -4; j <= 4; j++) { c.beginPath(); c.ellipse(j * 4.4 * auf, -20 - (16 - j * j) * 0.9 * auf, 3, 9, j * 0.12, 0, TAU); c.fill(); }
+        kranz(5, 1.12, 44, 16, 17, [232, 184, 255]);
+        c.restore();
+      });
+
       const glitzer = Array.from({ length: 260 }, () => ({ u: rnd() * 2 - 1, y: Math.pow(rnd(), 1.3), p: rnd() * TAU, f: 2 + rnd() * 4, b: 10 + rnd() * 34 }));
 
       // =====================================================================
-      const ABLAUF = [[0, 5.2], [4.0, 9.2], [5.55, 11.4], [6.0, 11.9], [8.0, 13.9], [10, 15.9]];
+      const ABLAUF = [[0, 5.2], [3.33, 9.2], [4.75, 11.4], [6.3, 11.9], [8.33, 13.9], [10, 15.6]];
       const zeichne = (echt) => {
         let i = 0; while (i < ABLAUF.length - 2 && echt > ABLAUF[i + 1][0]) i++;
         const [a, b] = [ABLAUF[i], ABLAUF[i + 1]], t = lerp(a[1], b[1], (echt - a[0]) / (b[0] - a[0]));
-        const tF = 2.74 + echt * 1.3, tL = 3.55 + echt * 1.35; // Feuerwerk und Laternen haben eigenes Tempo
+        const tF = 2.74 + echt * 1.55, tL = 3.55 + echt * 1.65; // Feuerwerk und Laternen haben eigenes Tempo
         const c = oben, [f1, f2, f3] = himmelFarben(t);
         const nacht = 1 - smooth(9.4, 11.8, t), daemm = smooth(9.2, 11.6, t), tag = smooth(11.8, 13.5, t);
         const [bl, blF] = blitz(tF);
@@ -356,11 +390,11 @@
           aus.save(); aus.translate(0, UFER + y + ZH); aus.scale(1, -1);
           aus.drawImage(oben.canvas, 0, sy, W, ZH * ST, wx - 14, 0, W + 28, ZH + 0.6); aus.restore();
         }
-        const see = aus.createLinearGradient(0, UFER, 0, H), tief = misch([18, 6, 44], [176, 130, 206], tag * 0.9 + daemm * 0.1);
+        const see = aus.createLinearGradient(0, UFER, 0, H), tief = misch([18, 6, 44], [214, 158, 96], tag * 0.9 + daemm * 0.1);
         see.addColorStop(0, rgb(tief, lerp(0.30, 0.12, tag))); see.addColorStop(1, rgb(tief, lerp(0.58, 0.30, tag)));
         aus.fillStyle = see; aus.fillRect(0, UFER, W, H - UFER);
         // Uferlinie
-        aus.fillStyle = rgb(misch([18, 8, 40], [84, 50, 112], tag), 0.75); aus.fillRect(0, UFER - 1, W, 3);
+        aus.fillStyle = rgb(misch([18, 8, 40], [110, 64, 70], tag), 0.75); aus.fillRect(0, UFER - 1, W, 3);
 
         // Sonnenstrasse auf dem Wasser
         if (tag > 0) {
@@ -368,15 +402,16 @@
           aus.save(); aus.globalCompositeOperation = "lighter";
           for (const p of glitzer) {
             const y = UFER + 6 + p.y * (H - UFER), b = lerp(26, 210, p.y), a = Math.pow(0.5 + 0.5 * Math.sin(t * p.f + p.p), 3) * 0.75 * tag * (1 - Math.abs(p.u) * 0.7);
-            aus.fillStyle = `rgba(255,232,255,${a})`; aus.beginPath();
+            aus.fillStyle = `rgba(255,240,170,${a})`; aus.beginPath();
             aus.ellipse(sx + p.u * b, y, p.b * lerp(0.35, 1.2, p.y), lerp(1, 3.4, p.y), 0, 0, TAU); aus.fill();
           }
           aus.restore();
           // heller Dunst als ruhiger Grund für den Gruss
           const h = smooth(12.6, 13.4, t), d = aus.createLinearGradient(0, 1270, 0, 1760);
-          d.addColorStop(0, "rgba(244,222,250,0)"); d.addColorStop(0.22, `rgba(244,222,250,${0.82 * h})`); d.addColorStop(0.75, `rgba(244,222,250,${0.82 * h})`); d.addColorStop(1, "rgba(244,222,250,0)");
+          d.addColorStop(0, "rgba(255,240,192,0)"); d.addColorStop(0.22, `rgba(255,240,192,${0.82 * h})`); d.addColorStop(0.75, `rgba(255,240,192,${0.82 * h})`); d.addColorStop(1, "rgba(255,240,192,0)");
           aus.fillStyle = d; aus.fillRect(0, 1270, W, 490);
         }
+        seerosen(aus, 12 + (echt - 4.95) * 1.25, tag);
         // Mitternacht: kurzer Lichtblitz
         const m = t - T.mitternacht - 0.1;
         if (m > 0 && m < 1) { aus.fillStyle = `rgba(255,240,205,${0.22 * Math.exp(-m * 6)})`; aus.fillRect(0, 0, W, H); }
@@ -391,10 +426,11 @@
         tl.fromTo(id, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, a);
         if (b) tl.to(id, { opacity: 0, y: -14, duration: 0.35, ease: "power2.in" }, b);
       };
-      rein("#w1", 0.1, 1.7);
-      rein("#w2", 2.0, 3.7);
-      rein("#w3", 4.0, 5.7);
-      rein("#gruss", 6.9);
+      rein("#w1", 0.08, 1.4);
+      rein("#w2", 1.67, 3.05);
+      rein("#w3", 3.33, 4.72);
+      rein("#w4", 5.0, 6.35);
+      rein("#gruss", 6.75);
 
       window.__timelines = window.__timelines || {};
       window.__timelines["main"] = tl;

@@ -419,14 +419,15 @@ aus der Musikbibliothek wählen. Schrift: Titan One (SIL OFL).
 
 ## Video: Bergsee in Lila 2027 (10 Sekunden)
 
-Kurzfassung des Bergsee-Videos in Lila: Feuerwerk („Glücklich“), Himmelslaternen („Friedlich“),
-Lichterweg auf den Gipfel („Erfolgreich“), die Sonne wird zur Null in 2027 („Ein glückliches,
-friedliches und erfolgreiches neues Jahr!“). Je 2 Sekunden, im Takt der Musik (120 BPM).
+Kurzfassung des Bergsee-Videos in Lila, die am Schluss goldgelb wird: Feuerwerk („Glücklich“),
+Himmelslaternen („Friedlich“), Lichterweg auf den Gipfel („Erfolgreich“), Seerosen („Gesund“), die
+Sonne wird zur Null in 2027 („Ein glückliches, friedliches, erfolgreiches und gesundes neues Jahr!“).
+Ein Takt pro Bild (144 BPM).
 
 | Teil | Tool | Datei |
 |---|---|---|
 | Szene und Texte (Zeitplan in `ABLAUF`) | HyperFrames | `hyperframes/lila/index.html` |
-| Rockiger Partysong (eigene Komposition und Synthese, lizenzfrei) | Python | `remotion/scripts/lila-rock.py` |
+| Eurodance (eigene Komposition und Synthese, lizenzfrei) | Python | `remotion/scripts/lila-dance.py` |
 
 Fertiges Video: `remotion/out/bergsee-lila-2027.mp4`
 
