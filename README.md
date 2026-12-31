@@ -513,4 +513,8 @@ Fertiges Video: `remotion/out/glamour-2027.mp4`
 npm run render:glamour-bg && npm run render:glamour
 ```
 
+Zweite Fassung mit erdigem Südstaaten-Rock statt Disco (eigenes Riff, lizenzfrei,
+`remotion/scripts/glamour-rock.py`): `npm run render:glamour-rock` →
+`remotion/out/glamour-rock-2027.mp4`
+
 Schriften: Great Vibes und Limelight (SIL OFL).

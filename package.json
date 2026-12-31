@@ -52,6 +52,7 @@
     "render:familie-bg": "cd hyperframes/familie && npx hyperframes render -f 30 -q high -o ../../remotion/public/hyperframes-familie.mp4",
     "render:familie": "python3 remotion/scripts/familie-party.py remotion/public/familie-party.wav && ffmpeg -y -i remotion/public/hyperframes-familie.mp4 -i remotion/public/familie-party.wav -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart remotion/out/familie-2027.mp4",
     "render:glamour-bg": "cd hyperframes/glamour && npx hyperframes render -f 30 -q high -o ../../remotion/public/hyperframes-glamour.mp4",
-    "render:glamour": "python3 remotion/scripts/glamour-gala.py remotion/public/glamour-gala.wav && ffmpeg -y -i remotion/public/hyperframes-glamour.mp4 -i remotion/public/glamour-gala.wav -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart remotion/out/glamour-2027.mp4"
+    "render:glamour": "python3 remotion/scripts/glamour-gala.py remotion/public/glamour-gala.wav && ffmpeg -y -i remotion/public/hyperframes-glamour.mp4 -i remotion/public/glamour-gala.wav -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart remotion/out/glamour-2027.mp4",
+    "render:glamour-rock": "python3 remotion/scripts/glamour-rock.py remotion/public/glamour-rock.wav && ffmpeg -y -i remotion/public/hyperframes-glamour.mp4 -i remotion/public/glamour-rock.wav -c:v libx264 -crf 23 -preset slow -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart remotion/out/glamour-rock-2027.mp4"
   }
 }
