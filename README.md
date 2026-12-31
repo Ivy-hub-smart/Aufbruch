@@ -446,7 +446,7 @@ am Schluss folgen 2027 und „Roger“.
 |---|---|---|
 | Szene, Feuerwerk, Dorf, Text | HyperFrames | `hyperframes/matterhorn/index.html` |
 | Matterhorn und drei Lichtbilder | Python | `hyperframes/matterhorn/berg.py` |
-| Melodischer Dance-Hit im Stil um 2001 (eigene Komposition und Synthese, lizenzfrei) | Python | `remotion/scripts/matterhorn-dance.py` |
+| Hip-Hop-Beat, 84 BPM (eigene Komposition und Synthese, lizenzfrei) | Python | `remotion/scripts/matterhorn-hiphop.py` |
 
 Fertiges Video: `remotion/out/matterhorn-2027.mp4`
 
