@@ -12,7 +12,6 @@
       .layer { position: absolute; inset: 0; }
       #bild { display: block; width: 1080px; height: 1920px; }
       .zeile { position: absolute; left: 0; width: 1080px; text-align: center; opacity: 0; }
-      #bitte { top: 1420px; font-size: 104px; line-height: 1.1; }
       #gruss { top: 232px; font-size: 108px; line-height: 1.08; }
     </style>
     <script>
@@ -26,7 +25,6 @@
       <canvas id="bild" class="clip layer" data-start="0" data-duration="22" data-track-index="0" width="1080" height="1920"></canvas>
       <div id="texte" class="clip layer" data-start="0" data-duration="22" data-track-index="1">
         <!-- ↓ Texte hier ändern (die Zahl 2027 tanzen die Paare) -->
-        <div id="bitte" class="zeile">Darf ich bitten?</div>
         <div id="gruss" class="zeile">Ein gesundes<br />und glückliches</div>
       </div>
     </div>
@@ -34,7 +32,7 @@
       // =====================================================================
       // Walzer 2027: ein Ballsaal in Orange, von oben gesehen. 64 Paare.
       // Takt = 0.93 s, Takt 1 beginnt bei 1.2 s (gleich wie walzer-musik.py)
-      //   Takt 1–2    ein Paar allein, nah             «Darf ich bitten?»
+      //   Takt 1–2    ein Paar allein, nah
       //   Takt 3–4    Kamera steigt, alle strömen aufs Parkett
       //   Takt 5–8    Rosette: Kreise drehen gegeneinander
       //   Takt 9–12   Herz, schlägt im Takt
@@ -234,8 +232,6 @@
       const tl = gsap.timeline({ paused: true });
       const uhr = { _t: 0, get t() { return this._t; }, set t(v) { this._t = v; zeichne(v); } };
       tl.to(uhr, { t: D, duration: D, ease: "none" }, 0);
-      tl.fromTo("#bitte", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.1);
-      tl.to("#bitte", { opacity: 0, duration: 0.4, ease: "power2.in" }, takt(2, 1.6));
       tl.fromTo("#gruss", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, takt(13, 1.5));
 
       window.__timelines = window.__timelines || {};

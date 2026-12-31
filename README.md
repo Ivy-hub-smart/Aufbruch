@@ -363,8 +363,7 @@ Schriften: Jost und Caveat (SIL Open Font License). Die Berge nur bei Änderunge
 
 ## Video: Walzer 2027 (Orange)
 
-22 Sekunden, ein Ballsaal in Orange, von oben gesehen. Ein Paar dreht sich allein („Darf ich
-bitten?“), die Kamera steigt, 64 Paare strömen aufs Parkett, tanzen Rosette und Herz und stellen
+22 Sekunden, ein Ballsaal in Orange, von oben gesehen. Ein Paar dreht sich allein, die Kamera steigt, 64 Paare strömen aufs Parkett, tanzen Rosette und Herz und stellen
 sich zur Zahl 2027 auf: „Ein gesundes und glückliches 2027“. Alle Wechsel liegen auf dem Takt.
 
 | Teil | Tool | Datei |
