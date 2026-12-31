@@ -397,3 +397,22 @@ Fertiges Video: `remotion/out/traviata-2027.mp4`
 ```bash
 npm run render:traviata-bg && npm run render:traviata
 ```
+
+## Video: Après-Ski 2027 (Pink, 10 Sekunden)
+
+Ein Schneemann bekommt im Takt Helm, Brille und Ski. Die Kamera fliegt in seine Skibrille, dort
+explodiert das pinke Feuerwerk: „Ein gesundes neues Jahr 2027“. 144 BPM, alle Wechsel auf dem Schlag.
+
+| Teil | Tool | Datei |
+|---|---|---|
+| Schneemann, Berge, Feuerwerk, Zahl, Text | HyperFrames | `hyperframes/apresski/index.html` |
+| Après-Ski-Beat (eigene Komposition und Synthese, lizenzfrei) | Python | `remotion/scripts/apresski-beat.py` |
+
+Fertiges Video: `remotion/out/apresski-2027.mp4`
+
+```bash
+npm run render:apresski-bg && npm run render:apresski
+```
+
+Ein geschütztes Lied (z. B. „Helm, Brille, Ski“) nicht einbauen, sondern beim Posten in der App
+aus der Musikbibliothek wählen. Schrift: Titan One (SIL OFL).

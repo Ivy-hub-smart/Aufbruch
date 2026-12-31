@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="de" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Titan One"; src: url("assets/titan-one.woff2") format("woff2"); font-display: block; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #3a0a4a; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: "Titan One", sans-serif; }
+      .layer { position: absolute; inset: 0; }
+      #bild { display: block; width: 1080px; height: 1920px; }
+      #gruss { position: absolute; left: 0; top: 236px; width: 1080px; text-align: center; opacity: 0; font-size: 116px; line-height: 1.08; color: #fff; text-shadow: 0 6px 0 #a30f63, 0 10px 34px rgba(50, 0, 50, 0.55); }
+    </style>
+    <script>
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["apresski"] = new Promise((fertig) => { window.__skiFertig = fertig; });
+    </script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1080" data-height="1920">
+      <canvas id="bild" class="clip layer" data-start="0" data-duration="10" data-track-index="0" width="1080" height="1920"></canvas>
+      <div id="texte" class="clip layer" data-start="0" data-duration="10" data-track-index="1">
+        <!-- ↓ Text hier ändern (die Zahl 2027 steht unten in ZAHL) -->
+        <div id="gruss">Ein gesundes<br />neues Jahr</div>
+      </div>
+    </div>
+    <script type="module">
+      // =====================================================================
+      // Après-Ski 2027 in Pink. 144 BPM, 6 Takte = 10 s (wie apresski-beat.py).
+      //   Schlag 1–3    Helm, Brille, Ski: der Schneemann wird ausgerüstet
+      //   Schlag 4–7    er tanzt, in der Brille steigen Raketen auf
+      //   Schlag 6.5–8  Kamera fliegt in die Brille
+      //   Schlag 8      Drop: Feuerwerk            «Ein gesundes neues Jahr»
+      //   Schlag 12–15  2 – 0 – 2 – 7, je ein Schlag
+      //   Schlag 13–24  der Schneemann fährt ein und tanzt weiter
+      // Alles ist eine reine Funktion der Zeit (zeichne(t)).
+      // =====================================================================
+      const D = 10, W = 1080, H = 1920, TAU = Math.PI * 2, S = 60 / 144; // S = ein Schlag
+      const ZAHL = "2027";
+      let seed = 2027;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+      const smooth = (a, b, t) => { const x = clamp((t - a) / (b - a)); return x * x * (3 - 2 * x); };
+      const lerp = (a, b, x) => a + (b - a) * x;
+      const misch = (a, b, x) => a.map((v, i) => lerp(v, b[i], x));
+      const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+      const feder = (x) => (x <= 0 ? 0 : 1 - Math.exp(-7 * x) * Math.cos(11 * x)); // schnappt mit Nachfedern ein
+      const ebene = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c.getContext("2d", { willReadFrequently: true }); };
+      const aus = document.getElementById("bild").getContext("2d", { willReadFrequently: true });
+      const welt = ebene(W, H), licht = ebene(W, H), klein = ebene(W / 4, H / 4);
+      await document.fonts.load('400px "Titan One"');
+
+      // ---------- Landschaft (einmal gemalt): pinke Dämmerung, Berge, Tannen, Hütte ----------
+      const HORIZONT = 1430;
+      const land = (() => {
+        const c = ebene(W, H), g = c.createLinearGradient(0, 0, 0, HORIZONT);
+        g.addColorStop(0, "#22062f"); g.addColorStop(0.45, "#5c0d58"); g.addColorStop(0.78, "#b8246f"); g.addColorStop(1, "#ff7fb0");
+        c.fillStyle = g; c.fillRect(0, 0, W, H);
+        for (let i = 0; i < 170; i++) { c.fillStyle = `rgba(255,226,244,${0.2 + rnd() * 0.6})`; c.beginPath(); c.arc(rnd() * W, Math.pow(rnd(), 1.4) * 1000, 0.8 + rnd() * 1.6, 0, TAU); c.fill(); }
+        const berg = (x, y, b, hell, dunkel) => { // Gipfel mit Licht- und Schattenseite, gezackte Kante
+          const f = H, grat = [[x, y]]; let py = y, px = x;
+          for (let i = 0; i < 9; i++) { py += (HORIZONT + 60 - y) / 9; px = x + (i % 2 ? -1 : 1) * b * (0.05 + 0.02 * i) + b * 0.03 * i; grat.push([px, py]); }
+          c.fillStyle = dunkel; c.beginPath(); c.moveTo(x, y); c.lineTo(x + b * 0.32, y + (HORIZONT - y) * 0.36); c.lineTo(x + b * 0.42, y + (HORIZONT - y) * 0.40); c.lineTo(x + b, HORIZONT + 60); c.lineTo(x - b, HORIZONT + 60); c.closePath(); c.fill();
+          c.fillStyle = hell; c.beginPath(); c.moveTo(x, y); c.lineTo(x - b * 0.28, y + (HORIZONT - y) * 0.30); c.lineTo(x - b * 0.40, y + (HORIZONT - y) * 0.36); c.lineTo(x - b, HORIZONT + 60);
+          for (const p of grat.reverse()) c.lineTo(...p); c.closePath(); c.fill();
+        };
+        berg(150, 1090, 420, "#d968a4", "#8a2a78"); berg(930, 1050, 470, "#d968a4", "#8a2a78"); berg(560, 1130, 380, "#cf5c9c", "#85286f");
+        berg(330, 1190, 380, "#ffc4dd", "#b5478f"); berg(800, 1170, 420, "#ffc4dd", "#b5478f");
+        const dunst = c.createLinearGradient(0, 1250, 0, HORIZONT + 40); dunst.addColorStop(0, "rgba(255,160,200,0)"); dunst.addColorStop(1, "rgba(255,176,210,0.75)"); c.fillStyle = dunst; c.fillRect(0, 1250, W, 220);
+        const hang = (y0, y1, bauch, f1, f2) => { const s = c.createLinearGradient(0, Math.min(y0, y1) - bauch, 0, H); s.addColorStop(0, f1); s.addColorStop(1, f2); c.fillStyle = s; c.beginPath(); c.moveTo(0, y0); c.bezierCurveTo(W * 0.3, y0 - bauch, W * 0.65, y1 + bauch * 0.6, W, y1); c.lineTo(W, H); c.lineTo(0, H); c.closePath(); c.fill(); };
+        const tanne = (x, y, h) => { for (let k = 0; k < 4; k++) { const w = h * (0.13 + 0.075 * k), yy = y - h + h * 0.21 * k; c.fillStyle = "#4d1350"; c.beginPath(); c.moveTo(x, yy); c.lineTo(x + w, yy + h * 0.32); c.lineTo(x - w, yy + h * 0.32); c.closePath(); c.fill(); c.fillStyle = "#ffd9ea"; c.beginPath(); c.moveTo(x, yy); c.lineTo(x - w * 0.62, yy + h * 0.2); c.lineTo(x - w * 0.2, yy + h * 0.15); c.lineTo(x + w * 0.1, yy + h * 0.21); c.lineTo(x + w * 0.42, yy + h * 0.13); c.closePath(); c.fill(); } };
+        hang(1400, 1440, 60, "#ffd0e4", "#e987bb");
+        for (const [x, y, h] of [[60, 1430, 120], [130, 1420, 160], [205, 1425, 110], [1010, 1470, 170], [940, 1462, 120], [700, 1456, 90]]) tanne(x, y, h);
+        // Skihütte mit Lichterkette
+        c.fillStyle = "#6d1f45"; c.fillRect(770, 1388, 134, 84); c.fillStyle = "#4d1233"; for (let i = 0; i < 5; i++) c.fillRect(770, 1402 + i * 15, 134, 2.5);
+        c.fillStyle = "#fff0f7"; c.beginPath(); c.moveTo(748, 1396); c.lineTo(837, 1330); c.lineTo(926, 1396); c.lineTo(914, 1406); c.lineTo(837, 1350); c.lineTo(760, 1406); c.closePath(); c.fill();
+        c.shadowColor = "#ffcf6b"; c.shadowBlur = 26; c.fillStyle = "#ffd977"; c.fillRect(788, 1416, 28, 28); c.fillRect(858, 1416, 28, 28); c.fillRect(826, 1424, 22, 48); c.shadowBlur = 0;
+        hang(1500, 1470, 40, "#fff0f7", "#f5a3cb");
+        return c.canvas;
+      })();
+
+      // ---------- Feuerwerk ----------
+      const F = { pink: [255, 79, 160], rosa: [255, 170, 212], weiss: [255, 244, 250], gold: [255, 208, 110], lila: [196, 132, 255], rot: [255, 92, 110] };
+      const HERZ = (a) => [Math.pow(Math.sin(a), 3), -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16];
+      const rakete = (schlag, x, y, k, f1, f2, herz) => { const n = 200;
+        return { t0: schlag * S, x, y, k, f1, f2, funken: Array.from({ length: n }, (_, i) => {
+          let vx, vy, v = 800 * k * (0.93 + rnd() * 0.14);
+          if (herz) { [vx, vy] = HERZ((i / n) * TAU * 2); if (i >= n / 2) v *= 0.55; } else { const u = 1 - (2 * (i + 0.5)) / n, ph = i * 2.39996, s = Math.sqrt(1 - u * u); vx = s * Math.cos(ph); vy = s * Math.sin(ph); if (i % 3 === 0) v *= 0.55; }
+          return { vx, vy, v, ende: 1.25 + rnd() * 0.7, p: rnd() * TAU, innen: herz ? i >= n / 2 : i % 3 === 0 }; }) }; };
+      const RAKETEN = [
+        rakete(8, 540, 760, 1.55, F.pink, F.weiss, true), rakete(9, 190, 470, 0.95, F.gold, F.rosa), rakete(9.5, 900, 560, 0.95, F.lila, F.weiss), rakete(10.5, 270, 1000, 0.9, F.rosa, F.gold), rakete(11, 830, 1010, 0.9, F.weiss, F.pink),
+        rakete(12, 190, 1080, 0.7, F.pink, F.weiss), rakete(13, 410, 1120, 0.7, F.gold, F.weiss), rakete(14, 660, 1120, 0.7, F.lila, F.weiss), rakete(15, 890, 1080, 0.7, F.pink, F.gold),
+        rakete(16, 540, 110, 0.75, F.pink, F.weiss, true), rakete(16.5, 130, 1090, 1.0, F.rosa, F.gold), rakete(17, 960, 1080, 1.0, F.gold, F.pink), rakete(18, 170, 180, 0.95, F.lila, F.weiss), rakete(18.5, 930, 200, 0.95, F.rosa, F.weiss),
+        rakete(19.5, 150, 1130, 0.95, F.weiss, F.pink, true), rakete(20, 940, 1130, 0.95, F.pink, F.weiss, true), rakete(21, 330, 150, 1.0, F.gold, F.rosa), rakete(21.5, 790, 160, 1.0, F.lila, F.pink), rakete(22, 540, 1090, 1.5, F.weiss, F.pink)];
+      const punktBild = (f) => { const c = ebene(64, 64), g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, rgb(f, 1)); g.addColorStop(0.3, rgb(f, 0.4)); g.addColorStop(1, rgb(f, 0)); c.fillStyle = g; c.fillRect(0, 0, 64, 64); return c.canvas; };
+      const PUNKT = punktBild([255, 225, 242]);
+      const feuerwerk = (c, t) => {
+        c.save(); c.globalCompositeOperation = "lighter"; c.lineCap = "round";
+        for (const r of RAKETEN) {
+          const q = t - r.t0, auf = r.t0 < 3.4 ? 1.1 : 0.7;
+          if (q < -auf || q > 2.1) continue;
+          if (q < 0) {
+            const s = clamp(1 + q / auf), y = (u) => lerp(HORIZONT, r.y, 1 - (1 - u) * (1 - u)), y1 = y(s), y2 = y(Math.max(0, s - 0.14)), g = c.createLinearGradient(0, y1, 0, y2 + 1);
+            g.addColorStop(0, "rgba(255,240,248,0.95)"); g.addColorStop(1, "rgba(255,120,180,0)"); c.strokeStyle = g; c.lineWidth = 6; c.beginPath(); c.moveTo(r.x, y1); c.lineTo(r.x, y2); c.stroke(); continue;
+          }
+          const ort = (f, s) => { const w = (1 - Math.exp(-2.9 * s)) / 2.9; return [r.x + f.vx * f.v * w, r.y + f.vy * f.v * w + 62 * s * s]; };
+          for (const f of r.funken) {
+            const x = q / f.ende; if (x >= 1) continue;
+            const a = Math.pow(1 - x, 1.15) * (x > 0.55 ? 0.6 + 0.4 * Math.sin(t * 38 + f.p) : 1), [x1, y1] = ort(f, q), [x2, y2] = ort(f, Math.max(0, q - 0.06 - 0.3 * x));
+            c.strokeStyle = rgb(misch([255, 252, 254], f.innen ? r.f2 : r.f1, smooth(0, 0.12, x)), a); c.lineWidth = lerp(8, 3.6, x); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+          }
+          c.globalAlpha = 0.8 * Math.exp(-q * 9); const R = 280 * r.k; c.drawImage(PUNKT, r.x - R, r.y - R, R * 2, R * 2); c.globalAlpha = 1;
+        }
+        c.restore();
+      };
+      const blitz = (t) => { let s = 0; for (const r of RAKETEN) { const q = t - r.t0; if (q >= 0) s += 0.5 * r.k * Math.exp(-q * 4); } return clamp(s); };
+
+      // ---------- 2027: jede Ziffer platzt auf ihren Schlag herein ----------
+      const ZIFFERN = (() => {
+        const c = ebene(10, 10); c.font = '400px "Titan One"';
+        const b = [...ZAHL].map((z) => c.measureText(z).width), k = 920 / b.reduce((a, v) => a + v, 0); let x = 80;
+        return [...ZAHL].map((z, i) => { const o = { z, x: x + (b[i] * k) / 2, t0: (12 + i) * S, g: 400 * k }; x += b[i] * k; return o; });
+      })();
+      const ZY = 880; // Grundlinie der Zahl
+      const schlagPuls = (t) => { const f = t / S - Math.floor(t / S); return Math.exp(-f * 4); };
+      const zahl = (c, t, nurSchein) => {
+        c.textAlign = "center"; c.textBaseline = "alphabetic"; c.lineJoin = "round";
+        for (const [i, z] of ZIFFERN.entries()) {
+          const q = t - z.t0; if (q < 0) continue;
+          const s = 0.25 + 0.75 * feder(q * 1.25) + (q > 0.8 ? 0.035 * schlagPuls(t) : 0), hoch = q > 0.8 ? -14 * Math.abs(Math.sin((t / S) * Math.PI + i * 0.8)) : 0;
+          c.save(); c.translate(z.x, ZY - z.g * 0.36 + hoch); c.scale(s, s); c.rotate(0.03 * Math.sin((t / S) * Math.PI + i)); c.translate(0, z.g * 0.36);
+          c.font = `${z.g}px "Titan One"`;
+          if (nurSchein) { c.fillStyle = "rgba(255,90,170,0.9)"; c.fillText(z.z, 0, 0); c.restore(); continue; }
+          c.strokeStyle = c.fillStyle = "#8f0b58"; c.lineWidth = 22; for (let k = 18; k >= 0; k -= 6) { c.strokeText(z.z, 0, k); }
+          c.strokeStyle = "#fff"; c.lineWidth = 13; c.strokeText(z.z, 0, 0);
+          const g = c.createLinearGradient(0, -z.g * 0.74, 0, 0); g.addColorStop(0, "#ffb3d6"); g.addColorStop(0.5, "#ff4fa0"); g.addColorStop(1, "#e01880"); c.fillStyle = g; c.fillText(z.z, 0, 0);
+          c.restore();
+        }
+      };
+
+      // ---------- Schneemann (Kopfmitte = 0/0, Kopfradius 215) ----------
+      const kugel = (c, x, y, r) => { const g = c.createRadialGradient(x - r * 0.35, y - r * 0.45, r * 0.1, x, y, r * 1.08); g.addColorStop(0, "#ffffff"); g.addColorStop(0.55, "#fff1f8"); g.addColorStop(0.85, "#f7bcd9"); g.addColorStop(1, "#e592c0"); c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); };
+      const glasPfad = (c) => { c.beginPath(); c.moveTo(-150, -92); c.bezierCurveTo(-70, -112, 70, -112, 150, -92); c.bezierCurveTo(206, -78, 208, 20, 172, 52); c.bezierCurveTo(130, 82, 60, 76, 34, 44); c.bezierCurveTo(18, 24, -18, 24, -34, 44); c.bezierCurveTo(-60, 76, -130, 82, -172, 52); c.bezierCurveTo(-208, 20, -206, -78, -150, -92); c.closePath(); };
+      const ski = (c, w, x, y) => { c.save(); c.translate(x, y); c.rotate(w); c.scale(1.25, 1.5); // Ski aufrecht, Spitze oben
+        const g = c.createLinearGradient(-34, 0, 34, 0); g.addColorStop(0, "#ff2f8e"); g.addColorStop(0.5, "#ff7fbb"); g.addColorStop(1, "#d3136f"); c.fillStyle = g;
+        c.beginPath(); c.moveTo(-34, 620); c.lineTo(-30, -470); c.quadraticCurveTo(-30, -590, 0, -610); c.quadraticCurveTo(30, -590, 30, -470); c.lineTo(34, 620); c.closePath(); c.fill();
+        c.fillStyle = "#fff"; for (const yy of [-430, -390, 420]) c.fillRect(-32, yy, 64, 16); c.fillStyle = "#ffd06e"; c.fillRect(-32, -350, 64, 8);
+        c.fillStyle = "#4d1350"; c.fillRect(-26, 60, 52, 150); c.restore(); };
+      const liegeSki = (c, y) => { for (const [dx, dy, f] of [[26, -18, "#d3136f"], [0, 0, "#ff4fa0"]]) { c.fillStyle = f; c.beginPath(); c.moveTo(-430 + dx, y + dy); c.lineTo(400 + dx, y + dy); c.quadraticCurveTo(500 + dx, y + dy, 530 + dx, y - 78 + dy); c.quadraticCurveTo(500 + dx, y + 30 + dy, 400 + dx, y + 30 + dy); c.lineTo(-430 + dx, y + 30 + dy); c.quadraticCurveTo(-448 + dx, y + 15 + dy, -430 + dx, y + dy); c.fill(); } };
+      // m: { helm, brille, ski } je 0…1 (angekommen), w: Wippen, fahrend: Ski an den Füssen, glas(c): Spiegelbild
+      const schneemann = (c, t, m, w, fahrend, glas) => {
+        c.lineCap = "round"; c.lineJoin = "round";
+        if (!fahrend && m.ski > 0) { const e = lerp(1500, 0, m.ski); ski(c, 0.56, e * 0.62, 235 - e); ski(c, -0.56, -e * 0.62, 235 - e); }
+        if (fahrend) liegeSki(c, 800);
+        kugel(c, 0, 520, 325);
+        for (const y of [400, 520, 640]) { c.fillStyle = "#e01880"; c.beginPath(); c.arc(0, y, 21, 0, TAU); c.fill(); c.fillStyle = "#ff9ccb"; c.beginPath(); c.arc(-6, y - 7, 7, 0, TAU); c.fill(); }
+        for (const s of [-1, 1]) { // Arme mit Handschuhen, im Takt hoch
+          const hx = s * (430 + 18 * w), hy = lerp(200, 40, w); c.strokeStyle = "#5b2340"; c.lineWidth = 24; c.beginPath(); c.moveTo(s * 262, 370); c.quadraticCurveTo(s * 370, 350, hx, hy); c.stroke();
+          c.fillStyle = "#ff4fa0"; c.beginPath(); c.arc(hx, hy - 34, 54, 0, TAU); c.fill(); c.beginPath(); c.ellipse(hx - s * 50, hy - 18, 21, 34, -s * 0.7, 0, TAU); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.roundRect(hx - 44, hy + 10, 88, 30, 15); c.fill();
+        }
+        c.save(); c.rotate(0.075 * Math.sin((t / S) * Math.PI)); // Kopf wiegt
+        kugel(c, 0, 0, 215);
+        // Schal
+        c.fillStyle = "#e01880"; c.beginPath(); c.moveTo(-190, 150); c.quadraticCurveTo(0, 260, 190, 150); c.quadraticCurveTo(210, 200, 180, 226); c.quadraticCurveTo(0, 320, -180, 226); c.quadraticCurveTo(-210, 200, -190, 150); c.fill();
+        c.save(); c.translate(120, 230); c.rotate(-0.12 + 0.12 * Math.sin((t / S) * Math.PI)); c.fillRect(-42, 0, 84, 190); c.fillStyle = "#ffd3e7"; c.fillRect(-42, 118, 84, 24); c.fillRect(-42, 156, 84, 12); c.restore();
+        // Gesicht: Kohleaugen verschwinden hinter der Brille
+        c.fillStyle = "#3c1030"; for (const s of [-1, 1]) { c.beginPath(); c.ellipse(s * 72, -22, 20, 25, 0, 0, TAU); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.arc(s * 72 - 6, -31, 7, 0, TAU); c.fill(); c.fillStyle = "#3c1030"; }
+        c.fillStyle = "rgba(255,110,170,0.45)"; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * 130, 84, 34, 0, TAU); c.fill(); }
+        c.fillStyle = "#6d1540"; c.beginPath(); c.moveTo(-72, 106); c.quadraticCurveTo(0, 128, 72, 106); c.quadraticCurveTo(52, 106 + 50 + 26 * w, 0, 108 + 50 + 26 * w); c.quadraticCurveTo(-52, 106 + 50 + 26 * w, -72, 106); c.fill();
+        if (m.helm > 0) { // Helm
+          c.save(); c.translate(0, lerp(-1100, 0, m.helm)); const g = c.createRadialGradient(-80, -200, 20, 0, -60, 330); g.addColorStop(0, "#ffd0e6"); g.addColorStop(0.35, "#ff5fa9"); g.addColorStop(1, "#c20f69"); c.fillStyle = g;
+          c.beginPath(); c.moveTo(-238, 30); c.bezierCurveTo(-262, -330, 262, -330, 238, 30); c.quadraticCurveTo(232, 86, 196, 92); c.quadraticCurveTo(204, -20, 160, -82); c.quadraticCurveTo(0, -128, -160, -82); c.quadraticCurveTo(-204, -20, -196, 92); c.quadraticCurveTo(-232, 86, -238, 30); c.fill();
+          c.fillStyle = "#fff"; c.beginPath(); c.moveTo(-34, -238); c.quadraticCurveTo(0, -244, 34, -238); c.lineTo(42, -112); c.quadraticCurveTo(0, -120, -42, -112); c.closePath(); c.fill();
+          c.fillStyle = "#8f0b58"; for (const s of [-1, 1]) for (const k of [0, 1]) { c.beginPath(); c.ellipse(s * (98 + k * 50), -176 + k * 30, 11, 27, s * (0.45 + k * 0.2), 0, TAU); c.fill(); }
+          c.strokeStyle = "rgba(255,255,255,0.75)"; c.lineWidth = 13; c.beginPath(); c.arc(0, -22, 206, Math.PI * 1.13, Math.PI * 1.27); c.stroke(); c.restore();
+        }
+        if (m.brille > 0) { // Skibrille
+          const e = 1 - m.brille; c.save(); c.translate(-e * 1000, 0); c.rotate(-e * 0.6);
+          c.strokeStyle = "#5c0d58"; c.lineWidth = 48; c.beginPath(); c.moveTo(-232, -26); c.lineTo(-170, -20); c.moveTo(170, -20); c.lineTo(232, -26); c.stroke();
+          glasPfad(c); c.strokeStyle = "#8f0b58"; c.lineWidth = 46; c.stroke(); c.strokeStyle = "#fff"; c.lineWidth = 32; c.stroke();
+          glas(c); c.restore();
+        }
+        c.fillStyle = "#ff9a3d"; c.beginPath(); c.moveTo(-26, 58); c.quadraticCurveTo(10, 40, 30, 62); c.lineTo(92 , 108); c.quadraticCurveTo(10, 116, -20, 92); c.quadraticCurveTo(-38, 76, -26, 58); c.fill(); c.strokeStyle = "#d96f16"; c.lineWidth = 4; c.beginPath(); c.moveTo(14, 62); c.lineTo(6, 80); c.moveTo(40, 82); c.lineTo(34, 96); c.stroke();
+        c.restore();
+      };
+      const glasGlanz = (c) => { c.save(); glasPfad(c); c.clip(); c.fillStyle = "rgba(255,255,255,0.28)"; c.beginPath(); c.moveTo(-160, -120); c.lineTo(-96, -120); c.lineTo(-150, 90); c.lineTo(-214, 90); c.closePath(); c.fill(); c.beginPath(); c.moveTo(-74, -120); c.lineTo(-54, -120); c.lineTo(-108, 90); c.lineTo(-128, 90); c.closePath(); c.fill(); c.restore(); };
+
+      // ---------- Schneeflocken ----------
+      const FLOCKEN = Array.from({ length: 110 }, () => ({ x: rnd() * W, y: rnd() * H, r: 2 + Math.pow(rnd(), 3) * 9, v: 70 + rnd() * 130, p: rnd() * TAU }));
+      const flocken = (c, t) => { c.fillStyle = "#fff"; for (const f of FLOCKEN) { c.globalAlpha = 0.5 + 0.4 * (f.r / 11); c.beginPath(); c.arc((f.x + Math.sin(t * 1.4 + f.p) * 28 + W) % W, (f.y + f.v * t) % H, f.r, 0, TAU); c.fill(); } c.globalAlpha = 1; };
+
+      const weltBild = (t) => { // Himmel mit Feuerwerk über der Landschaft
+        const c = welt; c.globalAlpha = 1; c.drawImage(land, 0, 0);
+        const b = blitz(t);
+        if (b > 0.01) { const g = c.createLinearGradient(0, 300, 0, H); g.addColorStop(0, "rgba(255,90,170,0)"); g.addColorStop(1, `rgba(255,170,215,${0.38 * b})`); c.save(); c.globalCompositeOperation = "lighter"; c.fillStyle = g; c.fillRect(0, 300, W, H - 300); c.restore(); }
+        feuerwerk(c, t); zahl(c, t, false);
+        licht.clearRect(0, 0, W, H); feuerwerk(licht, t); zahl(licht, t, true);
+        klein.clearRect(0, 0, W / 4, H / 4); klein.filter = "blur(8px)"; klein.drawImage(licht.canvas, 0, 0, W / 4, H / 4); klein.filter = "none";
+        c.save(); c.globalCompositeOperation = "lighter"; c.globalAlpha = 0.6; c.drawImage(klein.canvas, 0, 0, W, H); c.restore();
+      };
+
+      // =====================================================================
+      const KX = 540, KY = 800; // Kopf des grossen Schneemanns
+      const zeichne = (t) => {
+        const c = aus; c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1;
+        weltBild(t);
+        const flug = clamp((t - 6.4 * S) / (1.75 * S)), z = Math.exp(flug * flug * Math.log(24)); // Zoom in die Brille
+        if (t < 8.15 * S) {
+          c.save(); c.translate(W / 2, lerp(KY, H / 2, smooth(0, 1, flug))); c.scale(z, z); c.translate(-KX, -KY + 38 * smooth(0, 0.8, flug));
+          c.drawImage(land, -W * 0.15, -H * 0.24, W * 1.3, H * 1.3); // Landschaft hinter ihm, näher
+          const huepf = t > 3.6 * S ? Math.abs(Math.sin((t / S) * Math.PI)) * (1 - flug) : 0;
+          const stoss = [1, 2, 3].reduce((a, k) => a + (t > k * S ? Math.exp(-(t - k * S) * 11) : 0), 0);
+          c.fillStyle = "rgba(150,30,100,0.35)"; c.beginPath(); c.ellipse(KX, 1640, 330 - 60 * huepf, 44, 0, 0, TAU); c.fill();
+          c.translate(KX, KY - 52 * huepf + 22 * stoss); c.scale(1 + 0.035 * stoss, 1 - 0.045 * stoss);
+          const an = (k) => clamp((t - (k - 0.55) * S) / (0.55 * S)), e = (x) => x * x;
+          schneemann(c, t, { helm: e(an(1)), brille: e(an(2)), ski: e(an(3)) }, t > 3.6 * S ? 1 - huepf * 0.6 : 0.25, false, (k) => {
+            k.save(); glasPfad(k); k.clip(); const m = k.getTransform(), mx = m.e, my = m.f - 10 * m.a, g = clamp(0.42 * z, 0.42, 1), nah = smooth(1.2, 2.4, z); k.setTransform(1, 0, 0, 1, 0, 0);
+            const px = lerp(mx, W / 2, nah), py = lerp(my, H / 2, nah);
+            k.fillStyle = "#5c0d58"; k.fillRect(0, 0, W, H); k.drawImage(welt.canvas, px - (W / 2) * g, py - lerp(H * 0.62, H / 2, nah) * g, W * g, H * g); k.restore();
+            if (flug < 0.9) { k.save(); k.globalAlpha = 1 - flug / 0.9; glasGlanz(k); k.restore(); }
+          });
+          c.restore();
+        } else {
+          c.drawImage(welt.canvas, 0, 0);
+          // der Schneemann fährt von links ein, springt ab und tanzt
+          const q = clamp((t - 12.6 * S) / (2.4 * S)); 
+          if (q > 0) {
+            const e = 1 - Math.pow(1 - q, 2.4), x = lerp(-330, 540, e), sprung = Math.sin(clamp((q - 0.25) / 0.75) * Math.PI) * 190, tanzt = q >= 1 ? Math.abs(Math.sin((t / S) * Math.PI)) : 0;
+            c.fillStyle = "rgba(170,40,110,0.30)"; c.beginPath(); c.ellipse(x, 1716, 190 - sprung * 0.35, 20, 0, 0, TAU); c.fill();
+            c.save(); c.translate(x, 1342 - sprung - 26 * tanzt); c.scale(0.45, 0.45); c.rotate((1 - e) * 0.12 - Math.sin(clamp((q - 0.25) / 0.75) * Math.PI) * 0.18);
+            schneemann(c, t, { helm: 1, brille: 1, ski: 1 }, 1 - tanzt * 0.6, true, (k) => { k.save(); glasPfad(k); k.clip(); k.drawImage(welt.canvas, 0, 100, W, 700, -260, -170, 520, 337); k.restore(); glasGlanz(k); });
+            c.restore();
+            const l = t - 15 * S; // Schnee stiebt bei der Landung
+            if (l > 0 && l < 0.8) for (let i = 0; i < 46; i++) { const a = Math.PI + (i / 45) * Math.PI, v = 260 + ((i * 97) % 220), px = 540 + Math.cos(a) * v * l * 1.5, py = 1712 + Math.sin(a) * v * l + 520 * l * l; if (py < 1740) { c.globalAlpha = 1 - l / 0.8; c.fillStyle = "#fff"; c.beginPath(); c.arc(px, py, 5 + (i % 5) * 2.4, 0, TAU); c.fill(); } } c.globalAlpha = 1;
+          }
+        }
+        flocken(c, t);
+        const drop = t - 8 * S; if (drop > 0 && drop < 0.5) { c.fillStyle = `rgba(255,214,235,${0.55 * Math.exp(-drop * 12)})`; c.fillRect(0, 0, W, H); }
+      };
+
+      // ---------- Zeitachse ----------
+      const tl = gsap.timeline({ paused: true });
+      const uhr = { _t: 0, get t() { return this._t; }, set t(v) { this._t = v; zeichne(v); } };
+      tl.to(uhr, { t: D, duration: D, ease: "none" }, 0);
+      tl.fromTo("#gruss", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.45, ease: "back.out(1.8)" }, 10 * S);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      zeichne(0);
+      tl.seek(0);
+      window.__skiFertig();
+    </script>
+  </body>
+</html>
